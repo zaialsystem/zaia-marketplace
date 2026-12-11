@@ -41,7 +41,7 @@ Como as skills consultam (3 passos, no início de cada execução):
 Regra de conflito: em divergência entre o conteúdo embutido no plugin e o do GitHub, o GitHub prevalece. O embutido é só fallback mínimo. Se o WebFetch falhar, a skill segue com o fallback e avisa o assinante que está sem a base atualizada. As skills não inventam conteúdo de arquivo que não leram.
 
 O que há hoje em `knowledge/` (indexado no manifest):
-- `regras/`: roteiro-geral, recepcao, prospeccao, integracao-roteiro-faq, mecanica-plataforma, mineracao-faq.
+- `regras/`: roteiro-geral, recepcao, prospeccao, integracao-roteiro-faq, mecanica-plataforma, mineracao-faq, planos, documento-e-roteiro.
 - `causas-raiz/catalogo.md`: taxonomia das causas-raiz de erro, com sinais e correção (usada no diagnóstico).
 - `roteiros/`: recepcao-advocacia.json e solicitacao-dados-procuracao.json (exemplos prontos).
 - `faqs/`: exemplos-de-casos.json e precos-prazos.json (modelos de estilo e estrutura).

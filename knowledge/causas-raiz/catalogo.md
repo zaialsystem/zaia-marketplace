@@ -162,6 +162,66 @@ CERTO: "Recebi, [Cliente]. Vou repassar essa mensagem do plano para a equipe e r
 
 ---
 
+As causas 12 a 16 são de roteiro com documento (procuração, contrato, declaração). Regra completa e checklist em `regras/documento-e-roteiro` do manifest.
+
+## 12. Roteiro pede dado que o modelo do documento não tem
+
+**O que é:** um passo do roteiro (em geral a "Coleta de dados do documento" ou a "Confirmação dos dados") cita um `{{campo}}` ou um dado em texto que não é campo do modelo, ou que não é a IA que preenche. Quase sempre é resto de uma versão antiga do modelo: a plataforma atualiza os dados exigidos da Coleta quando o modelo muda, mas não reescreve o texto dos passos.
+
+**Sinais:**
+- A IA pede ao cliente um dado que não entra no documento ("honorários", "data") e insiste quando ele deixa em branco.
+- O dado aparece no texto ou no exemplo de fala do passo ("Só ficou faltando: honorários") e não aparece nos campos do modelo (`ler_modelo_documento`).
+- Um `{{campo}}` do passo fica literal na mensagem da IA.
+
+**Como corrigir:** tirar o dado da instrução e dos exemplos do passo, usando nos exemplos só campos que a IA pergunta de fato. Depois de toda mudança no modelo, refazer o texto da Coleta e da Confirmação com a lista exata de campos da IA.
+
+---
+
+## 13. Modelo com campo que o roteiro nunca pede (documento não sai)
+
+**O que é:** o modelo tem um campo que precisa de valor e nada o fornece: campo da IA que o texto da Coleta não cita, ou campo da equipe sem valor no roteiro e sem valor por contato. A coleta não fecha ou o documento fica esperando a equipe.
+
+**Sinais:**
+- O roteiro chega ao fim e nenhum documento é gerado, ou o painel mostra o documento "esperando os valores do escritório".
+- No trace, a IA não pede um dado que está nos dados exigidos da Coleta (`dataKeys` em `ler_roteiro`) porque o texto do passo não o cita.
+
+**Como corrigir:** dar uma fonte a cada campo: incluir o campo da IA no texto da Coleta e da Confirmação; gravar o valor do campo da equipe no roteiro, ou combinar que a equipe preenche por contato; ou tornar o campo automático (data, valor por extenso).
+
+---
+
+## 14. Chave do modelo errada ou o mesmo dado com dois nomes
+
+**O que é:** o campo do modelo está quebrado (chave faltando, caractere que a plataforma não aceita no nome, como `/` ou `º`), fora do padrão (`{{rua ou avenida}}` no lugar de `{{Rua}}`) ou o mesmo dado tem dois nomes (`{{email}}` e `{{e-mail}}`, no mesmo modelo ou entre roteiro e modelo). Para a plataforma, nome diferente é dado diferente.
+
+**Sinais:**
+- A IA diz que já tem o dado e logo depois pede de novo ("já tenho seu e-mail" e, na mensagem seguinte, "me envia o seu e-mail").
+- O documento gerado sai com `{{...}}` escrito no meio do texto (campo quebrado não é reconhecido).
+- Na lista de campos do modelo aparecem dois nomes para a mesma coisa.
+
+**Como corrigir:** usar os nomes padrão em todos os modelos e roteiros (ver `regras/documento-e-roteiro`), corrigir o texto no Google Docs do modelo e reler o modelo (`reler_modelo_documento`). Avisar que o dado salvo com o nome antigo não é aproveitado.
+
+---
+
+## 15. Dado do escritório perguntado ao cliente
+
+**O que é:** um campo que é do escritório (honorários, valores, percentuais, número do processo, nome do advogado, local e data do documento) ficou para a IA preencher ou aparece no texto da coleta. A IA pergunta ao cliente quanto ele vai pagar ou qual a data do contrato.
+
+**Sinais:** a IA lista "Honorários" ou "Data" entre os dados que o cliente precisa mandar; o cliente estranha ou deixa em branco; a IA insiste.
+
+**Como corrigir:** honorários e valores com a equipe (valor do roteiro ou por contato); data do documento e valor por extenso automáticos. Tirar o dado do texto e dos exemplos dos passos.
+
+---
+
+## 16. Roteiro do documento inalcançável (acesso limitado)
+
+**O que é:** o roteiro que gera o documento está com "Limitar acesso" ligado, preso a uma etiqueta ou status que nada no atendimento aplica. A IA não consegue levar o contato para lá, tenta outro roteiro parecido (e pode gerar o documento errado) ou a conversa para.
+
+**Sinais:** a IA promete o documento de um serviço e o documento gerado é de outro; transferência para o roteiro do documento que não acontece; contato sem a etiqueta exigida.
+
+**Como corrigir:** deixar o roteiro do documento aberto, ou ligar o acesso a uma etiqueta ou etapa que o atendimento de fato aplica. Se dois roteiros de documento parecidos existem, cada um com a sua regra de entrada clara. O conector não mostra essa opção: conferir na tela do roteiro.
+
+---
+
 ## Checklist rápido de diagnóstico
 
 Ao analisar um erro, percorra:
@@ -177,3 +237,8 @@ Ao analisar um erro, percorra:
 9. A conversa entrou no fluxo certo lá atrás? (se não, causa 9)
 10. O último passo do roteiro faz pergunta além de transferir? (se sim, causa 10)
 11. A mensagem era de um terceiro encaminhada pelo cliente? A IA manteve a identidade no cliente e não respondeu/agendou pelo terceiro? (se não, causa 11)
+12. O roteiro gera documento? Algum passo pede dado que não é campo da IA no modelo? (se sim, causa 12)
+13. Algum campo do modelo fica sem fonte (fora do texto da Coleta, sem valor da equipe, sem regra)? (se sim, causa 13)
+14. A IA pediu de novo um dado que já tinha, ou o documento saiu com `{{...}}` no texto? (se sim, causa 14)
+15. A IA perguntou ao cliente honorários, valores, data ou outro dado do escritório? (se sim, causa 15)
+16. O roteiro do documento tem acesso limitado a algo que o atendimento não aplica? (se sim, causa 16)

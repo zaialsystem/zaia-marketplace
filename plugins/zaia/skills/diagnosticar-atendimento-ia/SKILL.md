@@ -31,7 +31,7 @@ Antes de agir, leia o indice central da Za.ia Legal System (atualizado sem reins
 `https://raw.githubusercontent.com/zaialsystem/zaia-marketplace/main/knowledge/manifest.json`
 
 Do manifest:
-1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: o catalogo de causas-raiz `causas-raiz/catalogo`, a mecanica da plataforma `regras/mecanica-plataforma`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, e as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` (alem da biblioteca `roteiros/` quando precisar de um modelo correto).
+1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: o catalogo de causas-raiz `causas-raiz/catalogo`, a mecanica da plataforma `regras/mecanica-plataforma`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, a regra de roteiro com documento `regras/documento-e-roteiro` (quando o roteiro gera documento), e as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` (alem da biblioteca `roteiros/` quando precisar de um modelo correto).
 2. Em conflito com o conteudo embutido neste plugin, o conteudo do GitHub PREVALECE; o embutido e so fallback minimo. Nao invente conteudo de arquivo que nao foi lido.
 3. Se o fetch falhar, siga com o fallback minimo embutido e avise o assinante que esta sem a base atualizada.
 
@@ -105,6 +105,7 @@ As causas mais comuns, em resumo:
 - **FAQ x roteiro desalinhados**: a FAQ diz uma coisa, o roteiro diz outra.
 - **Ponte roteiro/FAQ ausente**: o tema era factual e havia FAQ, mas o passo do roteiro não mandou consultar a FAQ, então a IA improvisou em vez de usar o conhecimento curado.
 - **Decisão de classificação errada**: a IA mandou a conversa para o passo/roteiro errado lá atrás, e o resto desandou.
+- **Modelo e roteiro desencontrados** (roteiro com documento, causas 12 a 16): o roteiro pede dado que o modelo não tem, o modelo tem campo que o roteiro não pede, o mesmo dado tem dois nomes (`email` e `e-mail`), a IA pergunta ao cliente honorários ou data, ou o roteiro do documento está com acesso limitado. Sinais: a IA pede de novo o que já tinha, pede dado estranho ou o documento não sai. Leia `regras/documento-e-roteiro` e rode o checklist por documento e por roteiro dela, conferindo com `ler_modelo_documento` e `ler_roteiro`.
 
 ### Passo 6: Decidir: corrige no roteiro ou na FAQ?
 
@@ -178,6 +179,7 @@ O conhecimento desta skill agora mora no índice central (manifest.json) da Za.i
 - **`regras/roteiro-geral`, `regras/recepcao`, `regras/prospeccao`**: como escrever instruções de roteiro que a IA "obedece" bem, quando usar roteiro x FAQ, os padrões por tipo de roteiro (recepção, triagem com os quatro pontos por item, prospecção e quebra de objeção) e o padrão de exemplo "errado x certo". Leia quando for redigir a correção no Passo 7.
 - **biblioteca `roteiros/`**: roteiros-modelo reais que funcionam (recepção, coleta, e os que forem sendo adicionados). Escolha pelo segmento/tipo e copie a forma ao redigir uma correção.
 - **`regras/integracao-roteiro-faq`**: como roteiro e FAQ trabalham juntos e por que o roteiro precisa pedir consulta explícita à FAQ nos temas importantes. Leia ao checar a ponte roteiro/FAQ no Passo 4.
+- **`regras/documento-e-roteiro`**: roteiro que gera documento: os cinco erros que desencontram modelo e roteiro (causas 12 a 16) e o checklist por documento e por roteiro. Leia quando o atendimento envolver documento que não sai ou dado pedido errado.
 - **`regras/mecanica-plataforma`**: como ler o trace sem errar (fuso UTC para Brasília, gatilhos rápidos `//` que são manuais, reativação da IA por mensagem de membro, e os campos do trace que não devem ser lidos como prova). Leia no Passo 2, antes de interpretar o trace.
 
 ## Observação sobre estilo de escrita

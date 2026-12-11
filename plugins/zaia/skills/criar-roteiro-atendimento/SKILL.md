@@ -22,7 +22,7 @@ Antes de agir, leia o indice central da Za.ia Legal System (atualizado sem reins
 `https://raw.githubusercontent.com/zaialsystem/zaia-marketplace/main/knowledge/manifest.json`
 
 Do manifest:
-1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, e a biblioteca `roteiros/` (escolha, pelo segmento/tipo informados no manifest, um roteiro-exemplo proximo do negocio do assinante para usar como MOLDE de partida depois da entrevista).
+1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, a regra de roteiro com documento `regras/documento-e-roteiro` (sempre que o roteiro gerar procuracao, contrato ou outro documento), e a biblioteca `roteiros/` (escolha, pelo segmento/tipo informados no manifest, um roteiro-exemplo proximo do negocio do assinante para usar como MOLDE de partida depois da entrevista).
 2. Em conflito com o conteudo embutido neste plugin, o conteudo do GitHub PREVALECE; o embutido e so fallback minimo. Nao invente conteudo de arquivo que nao foi lido.
 3. Se o fetch falhar, siga com o fallback minimo embutido e avise o assinante que esta sem a base atualizada.
 
@@ -165,6 +165,17 @@ VERIFICAÇÃO DE NÃO CONTRADIÇÃO (obrigatória antes de entregar a Recepção
 
 Se achar duas regras que podem disparar para destinos diferentes com o mesmo sinal, isso é uma contradição: resolva antes de entregar.
 
+### Passo 4.3: Roteiro que gera documento (procuração, contrato, declaração)
+
+Se o roteiro vai gerar um documento, leia `regras/documento-e-roteiro` do manifest antes de escrever. O roteiro e o modelo do documento precisam bater, senão a IA pede ao cliente dado que não existe, deixa de pedir o que falta e o documento não sai. Na prática:
+
+- Não escreva no JSON os passos que coletam os dados do documento. Os passos "Coleta de dados do documento" e "Confirmação dos dados" nascem quando o modelo é ligado ao roteiro (tela de Documentos ou skill `montar-documento` do conector da Za.ia), com a lista de campos do modelo.
+- Nenhum outro passo do roteiro pede dado do documento, nem com outro nome. Se a triagem já salva um dado que o documento usa (nome, e-mail, CPF), use o mesmo nome padrão do campo do modelo (`regras/documento-e-roteiro`), para a IA não pedir de novo.
+- Nunca peça ao cliente dado do escritório: honorários, valores, número do processo, nome do advogado, data do documento. Nem em exemplo de fala.
+- Passos que pedem documento com foto ou comprovante dizem "se já estiver na conversa, não peça de novo", e nenhum passo antes da coleta promete o documento ("já vou preparar o seu contrato").
+- A `description` diz como o cliente chega ao roteiro (transferência, gatilho ou a equipe pelo botão Iniciar roteiro) e não contradiz a confirmação dos dados.
+- Na entrega, avise que, depois de importar e ligar o modelo, é preciso rodar o checklist por documento e por roteiro de `regras/documento-e-roteiro` (a skill `montar-documento` do conector faz isso com as ferramentas da Za.ia).
+
 ### Passo 5: Gerar o JSON no formato exato
 
 Gere o arquivo seguindo `references/formato-json-roteiro.md` à risca (estrutura, campos obrigatórios, campos do último passo). Pontos que mais quebram a importação:
@@ -199,6 +210,7 @@ Antes de entregar, percorra esta checklist (a mesma do importador):
 - [ ] JSON sintaticamente válido (vírgulas, aspas e chaves balanceadas) confirmado pelo parser.
 - [ ] Triagem/prospecção: cada passo coleta UMA só informação e faz UMA só pergunta (nenhum passo junta vários dados/campos).
 - [ ] Se há roteiro de Recepção/classificação: cada tema tem UMA regra explícita ("Caso o contato informe X, classifique como Y e transfira para Z"), sem parágrafo corrido confuso.
+- [ ] Roteiro com documento: nenhum passo do JSON coleta os dados do documento (eles vêm dos passos criados ao ligar o modelo); nenhum passo pede honorários, valores ou data ao cliente; os nomes de dado salvos são os nomes padrão dos campos do modelo (`regras/documento-e-roteiro`).
 - [ ] Recepção sem contradição: nenhum sinal aponta para dois temas sem regra de prioridade/desambiguação; há destino-padrão; todos os slugs de destino existem (`listar_roteiros`).
 
 ### Regra de saída (formato da entrega)
@@ -211,6 +223,7 @@ Entregue o arquivo `.json` pronto para importar. Avise o assinante sobre:
 
 - Criar as mídias na plataforma antes de vincular, se o roteiro referenciar mídia (senão dá erro na importação).
 - Gerar as FAQs correspondentes (skill `criar-faq-atendimento`), em especial as categorias que o roteiro manda consultar.
+- Se o roteiro gera documento: ligar o modelo ao roteiro e rodar o checklist por documento e por roteiro de `regras/documento-e-roteiro` antes de deixar a IA atender com ele.
 
 ## Arquivos de referência
 
@@ -219,6 +232,7 @@ A spec do formato fica embutida no plugin; o restante do conhecimento (regras e 
 - **`references/formato-json-roteiro.md`** (embutida): o formato JSON completo, todos os campos, regras do último passo e boas instruções por passo. Leia antes de gerar.
 - **`regras/integracao-roteiro-faq`** (manifest): como roteiro e FAQ se encaixam e como escrever a consulta explícita à FAQ. Obrigatório.
 - **biblioteca `roteiros/`** (manifest): modelos reais por segmento/tipo (recepção, coleta, e os que forem sendo adicionados) para copiar a forma.
+- **`regras/documento-e-roteiro`** (manifest): roteiro que gera documento, os cinco erros que desencontram modelo e roteiro e o checklist por documento e por roteiro.
 - **`regras/roteiro-geral`, `regras/recepcao`, `regras/prospeccao`** (manifest): regras de escrita por tipo de roteiro (formato de 4 pontos, classificação da recepção sem contradição, hierarquia da prospecção e quebra de objeção).
 
 ## Observação de estilo

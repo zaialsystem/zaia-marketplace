@@ -4,6 +4,10 @@ Este e o canal "o que da pra fazer agora" do plugin. A Za.ia Legal System edita 
 
 Cada entrada e datada e fica registrada abaixo, da mais recente para a mais antiga.
 
+## 2026-12-10, v3.4.0
+
+Roteiro com documento: o modelo e o roteiro precisam bater. Aprendizado de um caso real, em que contratos montados com ajuda de IA nasceram com Word no lugar de Google Docs, campos com nomes trocados (`email` e `e-mail`), roteiro pedindo "honorários" e "data" que não eram campos do modelo, e modelo com campo que o roteiro nunca pedia. Resultado: a IA pediu ao cliente o valor dos honorários, pediu de novo o e-mail que já tinha e o contrato não saiu. Regra nova com os cinco erros, o conserto de cada um, os nomes padrão dos campos e um checklist por documento e por roteiro para rodar antes de dar a montagem por pronta (regras/documento-e-roteiro.md). Causas-raiz novas 12 a 16 no catálogo. As skills `criar-roteiro-atendimento` e `diagnosticar-atendimento-ia` passam a usar a regra: atualize o plugin em Customizar > Plugins. A skill `montar-documento` do conector da Za.ia passa a seguir o mesmo checklist na próxima atualização do conector.
+
 ## 2026-07-06, v3.2.5
 
 Roteiro é continuidade da mesma IA: transferir de um roteiro para outro não é passar o cliente para um setor ou outra pessoa, é a própria IA seguindo o atendimento com os passos e ferramentas do roteiro de destino. Humano só entra quando o passo tem `TRANSFER_HUMAN`. Instruções de transferência devem ser redigidas em primeira pessoa contínua ("deixa eu confirmar a agenda"), nunca personificando o roteiro ("vou te passar para o setor X"), que induz a IA a se despedir ou a tratar o destino como terceiro. Nova seção com errado x certo e item novo no checklist de mecânica. (regras/mecanica-plataforma.md)
