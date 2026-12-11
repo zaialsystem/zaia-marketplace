@@ -174,7 +174,7 @@ Se o roteiro vai gerar um documento, leia `regras/documento-e-roteiro` do manife
 - Nunca peça ao cliente dado do escritório: honorários, valores, número do processo, nome do advogado, data do documento. Nem em exemplo de fala.
 - Passos que pedem documento com foto ou comprovante dizem "se já estiver na conversa, não peça de novo", e nenhum passo antes da coleta promete o documento ("já vou preparar o seu contrato").
 - A `description` diz como o cliente chega ao roteiro (transferência, gatilho ou a equipe pelo botão Iniciar roteiro) e não contradiz a confirmação dos dados.
-- Na entrega, avise que, depois de importar e ligar o modelo, é preciso rodar o checklist por documento e por roteiro de `regras/documento-e-roteiro` (a skill `montar-documento` do conector faz isso com as ferramentas da Za.ia).
+- Depois de importar e ligar o modelo, confira e conserte: com o conector da Za.ia, chame `ler_modelo_documento` e trate a `conferencia` da resposta (o checklist por documento e por roteiro já rodado), consertando o que a pessoa aprovar e lendo de novo até não sobrar erro. A skill `montar-documento` do conector faz o caminho inteiro.
 
 ### Passo 5: Gerar o JSON no formato exato
 

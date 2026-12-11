@@ -105,7 +105,7 @@ As causas mais comuns, em resumo:
 - **FAQ x roteiro desalinhados**: a FAQ diz uma coisa, o roteiro diz outra.
 - **Ponte roteiro/FAQ ausente**: o tema era factual e havia FAQ, mas o passo do roteiro não mandou consultar a FAQ, então a IA improvisou em vez de usar o conhecimento curado.
 - **Decisão de classificação errada**: a IA mandou a conversa para o passo/roteiro errado lá atrás, e o resto desandou.
-- **Modelo e roteiro desencontrados** (roteiro com documento, causas 12 a 16): o roteiro pede dado que o modelo não tem, o modelo tem campo que o roteiro não pede, o mesmo dado tem dois nomes (`email` e `e-mail`), a IA pergunta ao cliente honorários ou data, ou o roteiro do documento está com acesso limitado. Sinais: a IA pede de novo o que já tinha, pede dado estranho ou o documento não sai. Leia `regras/documento-e-roteiro` e rode o checklist por documento e por roteiro dela, conferindo com `ler_modelo_documento` e `ler_roteiro`.
+- **Modelo e roteiro desencontrados** (roteiro com documento, causas 12 a 16): o roteiro pede dado que o modelo não tem, o modelo tem campo que o roteiro não pede, o mesmo dado tem dois nomes (`email` e `e-mail`), a IA pergunta ao cliente honorários ou data, ou o roteiro do documento está com acesso limitado. Sinais: a IA pede de novo o que já tinha, pede dado estranho ou o documento não sai. Leia `regras/documento-e-roteiro` e chame `ler_modelo_documento`: a `conferencia` da resposta traz o checklist por documento e por roteiro já rodado, com o conserto de cada achado.
 
 ### Passo 6: Decidir: corrige no roteiro ou na FAQ?
 

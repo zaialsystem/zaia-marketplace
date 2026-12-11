@@ -9,6 +9,19 @@ Leia sempre que o roteiro gerar um documento (procuração, contrato, declaraç�
 - A Za.ia **atualiza sozinha os dados exigidos** da Coleta quando o modelo muda, mas **nunca reescreve o texto dos passos**. Campo que saiu do modelo continua no texto e a IA continua pedindo; campo que entrou não está no texto e a IA não sabe que precisa pedir.
 - O documento só é gerado quando todos os campos têm valor. Campo da equipe vazio faz o documento esperar pela equipe.
 
+## A conferência é automática: a IA confere e conserta
+
+Pelo conector da Za.ia, toda resposta de modelo de documento (`ler_modelo_documento`, `criar_modelo_documento`, `reler_modelo_documento`, `vincular_modelo_roteiro` e as de configuração) traz o bloco `conferencia`: o checklist abaixo já rodado pela própria Za.ia, com o modelo, o Google Docs do modelo e os passos de cada roteiro ligado. Cada achado vem com o conserto, e as chaves erradas vêm com `trocasSugeridas` prontas para `corrigir_chaves_modelo`, que troca no Google Docs do modelo (o arquivo original do escritório não muda), relê os campos e leva a configuração do nome antigo para o novo.
+
+O trabalho da IA não é explicar o checklist, é conferir e consertar:
+
+1. **Achar o documento.** A pessoa diz qual documento quer usar. Com o conector do Google Drive da IA dela (Claude ou ChatGPT), a IA procura pelo nome; sem ele, pede para conectar ou para mandar o link.
+2. **Confirmar com a pessoa** mandando o nome e o link do arquivo achado.
+3. **Ver o formato.** Word vira Google Docs: a IA converte pelo conector do Google Drive (cópia convertida, mesmo nome, mesma pasta) e a pessoa abre e aprova; sem conector, a pessoa usa Arquivo, Salvar como Google Docs. O documento precisa estar no Drive da conta Google ligada à Za.ia.
+4. **Levar à Za.ia** (a pessoa escolhe o documento na tela de Documentos) e ler o modelo: a conferência vem junto.
+5. **Consertar** o que a pessoa aprovar: chaves com `corrigir_chaves_modelo`, quem preenche e tipo com `configurar_campos_modelo`, valores e confirmação com `configurar_modelo_no_roteiro`, texto dos passos com `editar_passo`.
+6. **Conferir de novo** até não sobrar erro. O que é da tela (Limitar acesso, ZapSign, teste) fica com a pessoa, com o passo a passo.
+
 ## Os cinco erros (todos já aconteceram num caso real)
 
 ### 1. Word onde o caminho exige Google Docs
@@ -60,7 +73,7 @@ Honorários, valores, percentuais, número do processo, nome do advogado, local 
 
 ## Checklist por documento e por roteiro
 
-Rodar antes de dar a montagem por pronta e sempre que o modelo ou o roteiro mudar. Um checklist para cada par documento e roteiro. Conferir com as ferramentas (`ler_modelo_documento`, `ler_roteiro`, `ler_configuracao_assinatura`), não de memória.
+Rodar antes de dar a montagem por pronta e sempre que o modelo ou o roteiro mudar. Um checklist para cada par documento e roteiro. Pelo conector da Za.ia ele roda sozinho (`conferencia` em `ler_modelo_documento`); sem o conector, conferir com o que a tela mostra, item por item, nunca de memória.
 
 1. **Formato do arquivo:** o modelo está no Google Docs da conta (pela tela, Word não entra).
 2. **Chaves válidas:** cada `{{...}}` do texto aparece na lista de campos; nenhum quebrado; nenhum que junte vários dados.
@@ -80,6 +93,6 @@ Entregar em tabela (item, situação ok / consertado / pendente, o que foi feito
 
 ## Quem faz o quê
 
-- Montar e conferir o documento pelo conector: skill `montar-documento` do próprio conector da Za.ia (`ler_skill` com o nome `montar-documento`), disponível nas contas com Documentos liberado. Ela tem o passo a passo completo e este checklist.
+- Montar, conferir e consertar o documento pelo conector: skill `montar-documento` do próprio conector da Za.ia (`ler_skill` com o nome `montar-documento`), disponível nas contas com Documentos liberado. Ela tem o passo a passo completo, inclusive achar o documento no Google Drive, converter o Word e tratar a conferência automática.
 - Roteiro em JSON (`criar-roteiro-atendimento`): não escreva no JSON os passos de coleta dos dados do documento. Os passos "Coleta de dados do documento" e "Confirmação dos dados" nascem ao ligar o modelo; os outros passos do roteiro não pedem dado do documento com outro nome.
 - Diagnóstico (`diagnosticar-atendimento-ia`): documento que não sai, IA pedindo dado estranho ou pedindo de novo o que o cliente já deu caem nas causas 12 a 16 do catálogo.
