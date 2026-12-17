@@ -28,7 +28,7 @@
   ],
   "faqs": [
     { "id": "exemplos-de-casos", "path": "faqs/exemplos-de-casos.json", "aplica": ["criar-faq-atendimento", "criar-roteiro-atendimento"], "categoria": "Exemplos de casos", "resumo": "Casos semelhantes para prova social na prospeccao." },
-    { "id": "precos-prazos", "path": "faqs/precos-prazos.json", "aplica": ["criar-faq-atendimento"], "categoria": "Precos e prazos", "resumo": "Exemplo de FAQ factual (cada escritorio ajusta)." }
+    { "id": "precos-prazos", "path": "faqs/precos-prazos.json", "aplica": ["criar-faq-atendimento"], "categoria": "Honorários e pagamento; Prazos", "resumo": "Exemplo de FAQ factual nas categorias padrao Honorarios e pagamento e Prazos (cada escritorio ajusta)." }
   ],
   "rotinas": [
     { "id": "analise-diaria", "path": "rotinas/analise-diaria.md", "aplica": ["rotina-analise-diaria"], "resumo": "Heuristicas: pendencias, contatos frios, follow-up, lembretes." },
