@@ -13,8 +13,8 @@ Princípio que orienta todas as skills: a IA é probabilística, e o comportamen
 
 - `configurar-zaia`: configuração inicial. Você decide onde guardar a configuração, quais partes da análise rodar, horários, limiares e o modelo das peças.
 - `diagnosticar-atendimento-ia`: explica por que a IA respondeu de um jeito e mostra como ajustar o roteiro ou a FAQ para o erro não se repetir.
-- `criar-roteiro-atendimento`: entrevista você sobre o serviço e gera o roteiro em JSON, pronto para importar na plataforma.
-- `criar-faq-atendimento`: monta a base de conhecimento (FAQ) em JSON, pronta para importar.
+- `criar-roteiro-atendimento`: cria ou refaz o roteiro em 8 etapas, com a sua aprovação na entrevista e no esqueleto (com as mensagens de exemplo), e fecha com um checklist que mostra o que foi feito e o que não foi.
+- `criar-faq-atendimento`: cria ou melhora a FAQ em 5 etapas, com a sua aprovação na entrevista e nas respostas, e fecha com um checklist.
 - `recomendar-faq-da-semana`: lê os atendimentos da semana e sugere FAQs novas a partir do que mais se repetiu.
 - `rotina-analise-diaria`: lista pendências, contatos em silêncio, follow-ups e lembretes do dia, com rascunhos de mensagem para você aprovar.
 - `automacao-pecas`: gera a peça em `.docx` a partir de um atendimento de coleta concluído, usando os seus próprios modelos, para você revisar e assinar.

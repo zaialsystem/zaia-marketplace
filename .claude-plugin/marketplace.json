@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Marketplace de skills para assinantes da plataforma de atendimento por IA Za.ia.",
-    "version": "3.4.0"
+    "version": "3.5.0"
   },
   "plugins": [
     {

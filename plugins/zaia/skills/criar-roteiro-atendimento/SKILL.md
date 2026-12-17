@@ -1,240 +1,384 @@
 ---
 name: criar-roteiro-atendimento
-description: Cria roteiros de atendimento por IA no formato JSON da plataforma (chave "flows"), entrevistando o assinante sobre o negócio e o serviço antes de gerar. Use SEMPRE que o assinante disser "criar roteiro", "novo roteiro", "montar o fluxo de atendimento", "roteiro para o serviço X", "preciso de um script para a IA", "montar a recepção/triagem/prospecção", "fazer o atendimento de [serviço]", "quero melhorar o atendimento da IA", "melhorar a conversão", ou qualquer variação que envolva produzir ou refazer um roteiro para o agente de IA atender clientes (em geral no WhatsApp). A skill primeiro conhece o negócio, depois gera o JSON pronto para importar, já com a ponte explícita para a FAQ nos temas importantes (preços, prazos, exemplos de casos). É complementar à skill `criar-faq-atendimento` (gere as duas juntas quando o assinante estiver montando um serviço novo) e à `diagnosticar-atendimento-ia` (que conserta roteiros existentes).
+description: >-
+  Cria ou refaz roteiros de atendimento por IA da Za.ia (triagem de qualificação, prospecção, complemento e o encaminhamento na Recepção), seguindo 8 etapas com duas aprovações obrigatórias do escritório (entrevista e esqueleto com as mensagens de exemplo) e um checklist final, apresentado ao escritório, que confere se tudo o que a Za.ia pede foi implementado. Grava direto pelo conector da Za.ia (o roteiro nasce desligado e só é ligado no fim) ou gera o JSON (chave "flows") para importar. Use SEMPRE que o assinante disser "criar roteiro", "novo roteiro", "refazer o roteiro", "montar o fluxo de atendimento", "roteiro para o serviço X", "montar a triagem/qualificação/prospecção", "fazer o atendimento de [serviço]", "melhorar o atendimento da IA", "melhorar a conversão", ou qualquer variação que envolva produzir ou refazer um roteiro para o agente de IA. Complementar à skill `criar-faq-atendimento` (a FAQ do mesmo serviço) e à `diagnosticar-atendimento-ia` (que conserta roteiros a partir de um atendimento).
 ---
 
 # Criar roteiro de atendimento por IA
 
-Esta skill gera roteiros de atendimento no formato da plataforma (JSON com a chave `flows`), prontos para o assinante importar. Um roteiro é um script que o agente de IA segue para conduzir a conversa com o cliente.
+Esta skill é um procedimento, não um texto de consulta. Ela tem 8 etapas, duas aprovações obrigatórias do escritório (a entrevista e o esqueleto com as mensagens de exemplo), uma verificação que você faz sozinha e o checklist final, que você apresenta ao escritório. O escritório (o assinante) em geral não é técnico: fale simples.
 
-O público é o assinante, em geral não técnico. Conduza com clareza, uma pergunta por vez, e só gere o JSON depois de entender o negócio. Um roteiro genérico atende mal; um roteiro nascido do contexto real do escritório atende bem.
+## Regras de execução (valem mais do que qualquer outra parte desta skill)
 
-## Princípio que orienta a escrita
+1. **Siga as etapas na ordem, de 1 a 8.** Não pule etapa, não junte duas etapas.
+2. **Portão = PARE.** Há três portões: o resumo da entrevista (Portão 1), o esqueleto com as mensagens de exemplo (Portão 2) e o checklist final (Portão 3). Ao chegar a um portão, mande a mensagem pedida e espere a resposta do escritório. Não chame nenhuma ferramenta depois do portão até ele responder.
+3. **O que vale como aprovação:** um "sim" (ou equivalente claro, como "pode", "aprovado") dado DEPOIS de o escritório ver a tabela daquele portão. Resposta com pedido de mudança não é aprovação: refaça e pergunte de novo. "Confio em você, pode fazer tudo" não aprova um esqueleto que ele ainda não viu.
+4. **Nada é gravado antes da aprovação do esqueleto (Portão 2).** Até lá, não chame `criar_roteiro`, `editar_roteiro`, `adicionar_passo`, `editar_passo`, `excluir_passo` nem `reordenar_passos`.
+5. **Esta skill nunca grava FAQ.** Não chame `criar_faq`, `editar_faq` nem `excluir_faq`. FAQ que falta vai para a lista de pendências e é feita com a skill `criar-faq-atendimento`.
+6. **Uma pergunta por mensagem** na entrevista.
+7. **Comece cada mensagem ao escritório com o marcador da etapa**, por exemplo: `Etapa 2 de 8 · Entrevista (pergunta 3 de 11)`. Isso mantém você no trilho e mostra ao escritório onde está.
+8. **Se o escritório pedir para fazer tudo direto, sem perguntas:** use o que ele já disse para encurtar a entrevista e mostre o Portão 1 como um resumo curto. O Portão 2 (esqueleto com as mensagens) e o Portão 3 (checklist) nunca são pulados. Explique em uma frase: "São esses pontos que evitam uma IA robótica ou que faz pergunta à toa."
+9. **O escritório manda no conteúdo; esta skill manda no método.** O que o escritório oferece, os critérios dele e o tom vêm dele. Etapas, limites e checklist vêm daqui. Se ele pedir algo fora dos limites (por exemplo, 20 perguntas na triagem), explique o risco em uma frase e proponha o caminho da regra (a pergunta vai para a prospecção ou para o complemento). Se ainda assim ele quiser, faça e registre no checklist como "FALHOU (decisão do escritório)".
+10. **Modelo de passo:** é o da Etapa 6 e o arquivo `roteiros/modelo-triagem-checklist.json`. Os exemplos antigos da biblioteca (`exemplo-trabalhista-completo` e `exemplo-tributario-completo`) foram escritos antes deste checklist: use só para ideias de conteúdo, nunca copie a estrutura deles.
+11. **O conector confere o método.** Ele só deixa criar, editar ou substituir roteiro se esta skill foi lida pela mesma conexão nas últimas 12 horas, e pede a nota do checklist para ligar o roteiro e para gravar em roteiro ligado. Ele também mede sozinho parte do checklist (número de passos, tamanho, ação do último passo) e recusa nota que não bate. Se ele recusar, não contorne: leia a skill, siga as etapas e informe a nota real. É isso que evita um atendimento robótico e prejuízo ao escritório.
+12. **Sem travessão (—)** em nada do que você escrever, inclusive nos roteiros. Use vírgula, dois-pontos ou parênteses.
 
-A IA é probabilística: ela segue melhor instruções concretas, com exemplos e destino-padrão para o que não se encaixa. Roteiro vago gera atendimento imprevisível. Por isso cada passo deve dizer o que fazer, como, e o que salvar, sem deixar lacuna para improviso. Detalhes de boa escrita estão em `references/formato-json-roteiro.md`.
+## A ordem do atendimento: qualificar, prospectar, completar
 
-Leia também `regras/integracao-roteiro-faq` do manifest: roteiro e FAQ trabalham juntos, e o roteiro precisa pedir consulta explícita à FAQ nos temas importantes. Isso é parte obrigatória da geração, não um extra.
+O atendimento de um serviço tem três momentos, cada um num roteiro. A regra que segura tudo: **a triagem só pergunta o que separa o lead bom do resto, pelos critérios do escritório.** O escritório não atende tudo; a IA ajuda a separar o joio do trigo. Assim ela não faz 30 perguntas para alguém que já estava fora desde a segunda.
 
-## Base de conhecimento e atualizacao (consultar SEMPRE no inicio)
+| Momento | Roteiro | Que perguntas entram | O que NÃO entra | Limite |
+|---|---|---|---|---|
+| Recepção (padrão da plataforma) | Recepção | Só o motivo do contato, para levar ao roteiro certo. | Qualificação, venda, preço. | Não cria nem apaga passo: só o complemento do passo de classificação. |
+| 1. Qualificação | `triagem - servico` | Só perguntas de qualificação, de três tipos: **direito** (a pessoa tem ou não o direito: o fato aconteceu, está no prazo, preenche o requisito), **persona** (mesmo com direito, é o cliente que o escritório atende: região, perfil, momento) e **bom lead** (o que, para o escritório, acende a chavinha de que o caso vale a pena; por exemplo, na trabalhista, tempo de serviço longo, porque a rescisão tem bom valor). A pergunta que mais desqualifica vem primeiro. Desqualificou, a IA para de perguntar. | Pergunta que não separa o lead por nenhum critério do escritório (detalhes do caso, dor, documentos, dados para o trabalho), venda, preço. | Até 5 perguntas e até 8 passos ao todo. |
+| 2. Prospecção | `prospeccao - servico` | Só para quem passou na qualificação: perguntas que evidenciam a dor (o que acontece se não resolver), explicação dos serviços do escritório, proposta, objeções e fechamento. | Repetir pergunta da triagem. | Até 10 passos. Objeções num passo só, com as respostas na FAQ "Objeções". |
+| 3. Complemento | `complemento - servico` | Só depois que a pessoa aceitou a contratação: as demais perguntas e os documentos que o escritório precisa para trabalhar. | Venda. | Até 12 passos. Mais que isso, divida em dois. |
 
-Antes de agir, leia o indice central da Za.ia Legal System (atualizado sem reinstalar o plugin). Use WebFetch para ler:
+Se o escritório quer só a triagem (sem venda pela IA), quem passa na qualificação vai para a equipe, e o complemento roda depois que a equipe fechar a contratação.
 
-`https://raw.githubusercontent.com/zaialsystem/zaia-marketplace/main/knowledge/manifest.json`
+Cada critério de qualificação leva a um de três resultados, que o escritório define: **bom lead** (segue: prospecção ou equipe), **lead fraco** (a IA orienta a pessoa com cuidado, mas não oferece atendimento, reunião ou vídeo) ou **desqualificado** (a IA avisa com cuidado e encerra ou deixa a equipe confirmar).
 
-Do manifest:
-1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, a regra de roteiro com documento `regras/documento-e-roteiro` (sempre que o roteiro gerar procuracao, contrato ou outro documento), e a biblioteca `roteiros/` (escolha, pelo segmento/tipo informados no manifest, um roteiro-exemplo proximo do negocio do assinante para usar como MOLDE de partida depois da entrevista).
-2. Em conflito com o conteudo embutido neste plugin, o conteudo do GitHub PREVALECE; o embutido e so fallback minimo. Nao invente conteudo de arquivo que nao foi lido.
-3. Se o fetch falhar, siga com o fallback minimo embutido e avise o assinante que esta sem a base atualizada.
+Para cada pergunta que o escritório quiser fazer, decida com este teste: **"Conforme a resposta, o escritório deixa de atender ou muda o que oferece?"** Se sim, é qualificação (triagem). Se não, e ela ajuda a pessoa a enxergar o problema ou a decidir, é prospecção. Se não, e ela só serve para o trabalho depois de contratado, é complemento.
 
-Aviso de atualizacao: leia a versao instalada em `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` e compare com `manifest.pluginVersion`. Se o manifest for maior, avise em linguagem simples: "Saiu uma atualizacao do plugin Za.ia. Veja as novidades e atualize em Customizar > Plugins." (cite o resumo de `novidades.md`). Se `manifest.skills` listar uma skill que voce nao tem instalada, avise que ha skill nova a instalar pelo mesmo caminho.
+Nome do roteiro sempre em minúsculas e sem acento.
 
-## Workflow
+## Roteiro ou FAQ
 
-### Passo 1: Conhecer o negócio antes de gerar
+| Vai para o ROTEIRO (conduta) | Vai para a FAQ (dado) |
+|---|---|
+| O que perguntar, em que ordem, com que tom | Preço, honorários, formas de pagamento |
+| Critério que qualifica ou desqualifica o caso | Prazos do escritório (análise, retorno, entrega) |
+| Como reagir a cada tipo de resposta | Documentos necessários |
+| Quando transferir e para onde | Como funciona o serviço, endereço, horário |
+| O que a IA não pode dizer ou prometer | As respostas às objeções |
+| A ordem de tratar uma objeção (acolher, validar, reancorar, responder, reperguntar) | Exemplos de casos (prova social) |
 
-Não gere nada antes de entender o escritório. Pergunte, uma por vez, e incentive respostas detalhadas:
-
-1. Nome do escritório, tempo de atuação, missão e diferenciais.
-2. Áreas de atuação e, dentro de cada uma, os serviços específicos (um roteiro por serviço, não por área genérica).
-3. Quem são os advogados e suas especialidades (autoridade).
-4. Perfil do cliente ideal e as dores mais comuns.
-5. Como é o atendimento hoje: o que funciona, o que não funciona, reclamações frequentes.
-6. Diferenciais do serviço: consulta gratuita, atende online, formas de pagamento, prazo de retorno.
-7. Bons atendimentos de referência: peça ao assinante para apontar conversas reais que ele considera ótimas (por ID `claude-conversa-N`, nome ou telefone do contato, ou "os melhores da semana"). Elas dão o tom, a linguagem e as perguntas que já funcionam.
-
-Diga ao assinante que quanto mais detalhe, mais assertivo o roteiro.
-
-### Passo 1.1: Aprender o tom com os bons atendimentos (via MCP)
-
-Esta etapa é o que evita roteiros com mensagens superficiais. O assinante está conectado ao MCP da plataforma, então não invente o tom: aprenda com os atendimentos reais dele.
-
-1. Peça bons atendimentos para análise. Duas formas: (a) ele indica atendimentos vinculados à conta da Zaia (por ID `claude-conversa-N`, nome ou telefone, e você lê com `buscar_contatos` + `listar_conversas_por_contato` + `ler_conversa`); ou (b) ele cola a transcrição de um bom atendimento. Peça de 1 a 3.
-2. Leia essas conversas com `ler_conversa`. Foque nas mensagens do atendente humano (sender `USER`) e da IA aprovada (`AGENT`): é ali que está o tom bom e as perguntas de validação que convertem.
-3. Extraia e reaproveite: o tom de voz (acolhedor, consultivo, firme), a forma de confirmar a dor antes de perguntar, as perguntas de validação no estilo SPIN (implicação, necessidade de solução), e as quebras de objeção. Capture frases reais boas para servir de molde.
-4. Use esse material como PARÂMETRO ao escrever as mensagens do roteiro, principalmente na triagem e na prospecção. As mensagens geradas devem ter a mesma profundidade e o mesmo tom dos bons atendimentos, nunca mais rasas.
-
-Exemplos do tipo de mensagem consultiva/validação que se costuma encontrar nesses bons atendimentos (use como referência de profundidade, adaptando ao tom real do assinante):
-
-- "Deixa eu te perguntar uma coisa: se você acabasse escolhendo um caminho agora, por exemplo aderir a um parcelamento, e só depois descobrisse que parte desse débito poderia ter sido reduzida ou discutida, o quanto isso seria um problema pra você?"
-- "Só preciso ser honesta com você, e é isso que diferencia o trabalho do escritório: ninguém sério consegue te dizer agora, por mensagem, quanto dá pra reduzir. Isso depende da origem do débito, da fase da execução e do que os documentos mostram. [...] Por isso te pergunto: faz sentido analisar o débito a fundo antes de decidir?"
-- "Hoje, o que mais te preocupa nessa situação: o valor, o prazo, um possível bloqueio, ou a insegurança de decidir sem saber quais são as opções?"
-
-Peça também exemplos de mensagens que o assinante considera boas para CADA função de persuasão, para você calibrar o tom de voz:
-- problematização (mensagem que faz o lead enxergar o problema/risco real);
-- reconhecimento do problema (mensagem que valida a dor e a torna concreta);
-- prova social (casos semelhantes que o escritório já resolveu, sem prometer resultado);
-- perguntas de validação/implicação (estilo SPIN, que levam o lead a concluir que precisa agir).
-
-Se o assinante não tiver bons atendimentos nem exemplos para indicar (conta nova), avise que o tom será montado a partir do que ele descrever, e que vale revisar depois com base nos primeiros atendimentos reais.
-
-### Passo 1.2: Definir o escopo (triagem, ou triagem + prospecção)
-
-Antes de desenhar o fluxo, PERGUNTE ao assinante o escopo que ele quer para este serviço. Não assuma:
-
-- **Só triagem**: empatia e conexão. Acolhe, cria vínculo, coleta os dados essenciais e tira algumas dúvidas factuais (via FAQ), qualifica o caso e encaminha. Não vende, não gera autoridade, não ancora valor. Mais leve.
-- **Triagem + prospecção**: além da triagem, uma etapa comercial consultiva (SPIN) que gera autoridade (o método do escritório), prova social (FAQ "Exemplos de casos", sem prometer resultado) e faz a ancoragem de valor na dor/prejuízo do lead (o custo de não resolver), conduzindo à oferta.
-
-Monte conforme a resposta. Se for só triagem, NÃO empurre prospecção. Se for triagem + prospecção, monte a triagem e, depois, o roteiro de prospecção/consulta que recebe a transferência (a prospecção nunca vem antes da triagem). A regra completa e os moldes de cada escopo estão na base de conhecimento: `regras/roteiro-geral.md`, e na biblioteca `roteiros/` o `exemplo-trabalhista-completo` é triagem e o `exemplo-tributario-completo` é triagem + prospecção.
-
-### Passo 2: Verificar funcionalidades premium ativas
-
-Pergunte o que o assinante já tem ativo, porque muda o que o roteiro pode usar:
-
-- **Agendamento automático (Google Calendar)**: a IA agenda consultas verificando a disponibilidade real.
-- **Painel CRM**: a IA cria e atualiza cards conforme o atendimento avança.
-- **Resposta por áudio**: a IA responde por mensagem de voz; na instrução do passo, escreva `Responda por ÁUDIO neste passo.`
-
-Se o assinante não tem uma funcionalidade, não a referencie no roteiro. Se não tem nenhuma, explique rapidamente como cada uma potencializaria o atendimento (ele pode se interessar).
-
-### Passo 3: Definir o que é roteiro e o que é FAQ
-
-Antes de escrever, separe o material coletado (regra completa em `regras/integracao-roteiro-faq` do manifest):
-
-- Condução, perguntas do fluxo, coleta de dados, tom, transferência: **roteiro**.
-- Informação factual e repetível (preços, prazos, documentos, objeções, exemplos de casos): **FAQ**.
-
-Para todo tema factual importante que aparecer no roteiro, o passo correspondente deve **mandar a IA consultar a FAQ** (nominando a categoria), em vez de embutir o dado fixo. Caso clássico: exemplos de casos na prospecção vão para a FAQ e o roteiro instrui a IA a escolher o mais parecido com o caso do cliente.
-
-Ao final, avise o assinante de tudo que você identificou como FAQ, para ele gerar a base com a skill `criar-faq-atendimento`.
-
-### Passo 4: Validar o fluxo (tema e importância de cada passo) antes de escrever
-
-PRIMEIRO construa e valide o ESQUELETO do fluxo com o assinante, antes de redigir qualquer mensagem. Liste, para cada roteiro, os passos na ordem e, para cada passo, apresente:
-- o TEMA do passo (qual única informação ele coleta ou qual etapa de prospecção ele cumpre);
-- POR QUE esse passo importa no atendimento (o papel dele na qualificação ou na conversão).
-
-Peça ao assinante para confirmar, cortar ou reordenar os temas. Só depois que o esqueleto (temas + importância) estiver validado, parta para redigir as mensagens de cada passo. Isso evita refazer texto à toa e garante que cada passo tem propósito claro.
-
-Use a estrutura recomendada: acolhimento, contextualização, coleta específica (um dado por passo), recapitulação/validação, e por fim o encaminhamento. Limites: 4 a 8 passos por roteiro (mais que isso cansa no WhatsApp). REGRA: o ÚLTIMO passo é EXCLUSIVAMENTE a ação de transferência/encerramento (`TRANSFER_HUMAN`, `TRANSFER_DEPARTMENT` ou `END_CONVERSATION`), SEM pergunta, para a IA não emendar duas perguntas ao transferir. Toda recapitulação ou validação fica em um passo próprio antes. Se faltar lugar para a costura na triagem, acrescente um passo a mais e mantenha o último só para transferir.
-
-### Passo 4.0: Prospecção, costura com as dores e quebra de objeções
-
-A prospecção não é um bloco genérico de venda: ela COSTURA com a triagem, usando as PRÓPRIAS dores que o lead informou como argumento de ancoragem. Ao montar a prospecção:
-
-- Recupere as dores e dados que a triagem salvou (ex.: medo de bloqueio, venda travada, urgência) e use-os explicitamente nas mensagens de ancoragem do problema. A prospecção deve soar como continuação do que o lead já disse, não um discurso pronto.
-- A prospecção PRECISA ter passos de QUEBRA DE OBJEÇÕES. Para escrevê-los bem, ENTREVISTE o assinante: pergunte como ELE responde a cada objeção comum. No mínimo cubra: "está caro", "não consigo pagar agora", "vou pensar", "já tenho advogado/contador", "vou ver depois / depois eu te chamo", "quanto eu vou conseguir reduzir/receber?".
-- Para cada objeção, registre a resposta no tom do assinante (aprendido nos bons atendimentos), sempre sem prometer resultado, sem cravar valor que depende de análise, e reancorando na dor do lead. Quando o tema for factual (preço, prazo), o passo manda consultar a FAQ; para casos semelhantes, consultar a categoria de FAQ "Exemplos de casos".
-- Cada objeção é tratada como uma etapa no formato de 4 pontos (com exemplos de resposta), e as variações trazem a referência principal + a variação.
-
-HIERARQUIA DA PROSPECÇÃO (a prospecção tem etapas em ORDEM, e os passos internos de cada etapa também são ordenados). Ordem recomendada das etapas:
-
-1. Recapitulação e validação (costura com a triagem: confirma a dor que o lead trouxe).
-2. Ampliação de consciência / problematização (mostra o risco real, usando a dor do lead).
-3. Pergunta de implicação (SPIN: o que acontece se não resolver).
-4. Necessidade de solução (o lead conclui que precisa agir).
-5. Apresentação do método e autoridade (como o escritório resolve + prova social de casos semelhantes, via FAQ "Exemplos de casos").
-6. Oferta / proposta.
-7. Quebra de objeções.
-8. Fechamento ativo.
-9. Encaminhamento (ação final do roteiro).
-
-ORDEM INTERNA da etapa de quebra de objeção (cada objeção segue esta sequência, nesta ordem): (a) acolher a objeção sem confrontar; (b) validar que é legítima; (c) reancorar na dor que o lead já trouxe; (d) responder no tom do assinante, sem prometer resultado nem cravar valor; (e) reperguntar para retomar o avanço (ex.: "faz sentido pra você?"). Numere os passos internos de cada etapa e mantenha a hierarquia (etapa principal e seus sub-passos), para a IA seguir a ordem e não pular fases.
-
-### Passo 4.1: Escolher o layout do passo
-
-A plataforma tem dois layouts (detalhe em `references/formato-json-roteiro.md`):
-
-- Roteiro de **serviço** (triagem, prospecção, temas): instrução no `responseText`.
-- Roteiros **padrão** Recepção, Suporte e Agendamento: instrução no `userComplement`, com `responseText: ""`.
-
-Se estiver ATUALIZANDO um roteiro existente, leia-o antes (`ler_roteiro`) e **mantenha o layout que ele já usa**. Recriou a Recepção ou o Suporte? Use o layout `userComplement`.
-
-### Passo 4.2: Passo de classificação da Recepção (regra de clareza e não contradição)
-
-O passo que identifica o motivo do contato e direciona (a classificação da Recepção) é o que mais erra quando fica confuso. Escreva-o assim:
-
-UMA REGRA POR TEMA, EXPLÍCITA, no padrão fixo (uma por linha, sem parágrafo corrido):
+Regra de bolso: a FAQ guarda o dado, o roteiro guarda a conduta. Quando um passo toca num tema de FAQ, ele manda consultar a FAQ pela categoria, com esta frase:
 
 ```
-Caso o contato informe que [sinais claros e específicos daquele tema], classifique o motivo do contato como [nome do tema] e transfira para [slug-do-roteiro].
+Quando o cliente perguntar sobre [tema], consulte a FAQ da categoria "[categoria]" e responda com base nela. Não invente: se a FAQ não cobrir, acolha e transfira para a equipe.
 ```
 
-Exemplo concreto (claro):
+Use os nomes de categoria padrão de `regras/integracao-roteiro-faq.md` ("Como funciona", "Honorários e pagamento", "Prazos", "Documentos", "Objeções", "Exemplos de casos" e uma categoria com o nome de cada serviço).
+
+---
+
+## Etapa 1 de 8 · Preparar (sem falar com o escritório ainda)
+
+Faça, nesta ordem:
+
+1. Leia a base da Za.ia com `ler_material_skill` (sem conector, leia `rawBase + caminho` do `knowledge/manifest.json`):
+   - Sempre: `regras/checklist-roteiro.md`, `regras/roteiro-geral.md`, `regras/integracao-roteiro-faq.md`, `regras/recepcao.md` e o modelo `roteiros/modelo-triagem-checklist.json`.
+   - Se houver prospecção: `regras/prospeccao.md`.
+   - Se o roteiro gerar procuração, contrato ou outro documento: `regras/documento-e-roteiro.md`.
+2. Com o conector: `listar_roteiros` com `incluirInativos: true` (sem isso, roteiro desligado não aparece) e `ler_roteiro` da Recepção (você vai precisar do complemento atual dela). Se for refazer um roteiro existente, `ler_roteiro` dele e rode o checklist (`regras/checklist-roteiro.md`) no estado atual: o resultado mostra ao escritório o que está errado hoje.
+3. Com o conector: `listar_conhecimento` com fonte `faq`, `limit` 100 e `offset` 0, 100, 200... até ler todas as FAQs. Anote as categorias que existem.
+
+**Mostre ao escritório:** uma frase dizendo que leu as regras da Za.ia, os roteiros e a FAQ dele, e que vai fazer algumas perguntas, uma por vez. Se for refazer um roteiro, mostre também a tabela do checklist do roteiro atual.
+
+**Siga para a Etapa 2** sem esperar resposta.
+
+## Etapa 2 de 8 · Entrevista
+
+Faça as perguntas abaixo, **uma por mensagem**, nesta ordem. Pule só a que o escritório já respondeu claramente nesta conversa (ela entra no resumo como respondida). Diga no início que quanto mais detalhe, mais certeiro o roteiro.
+
+1. **Serviço:** qual serviço este roteiro atende? (Um roteiro por serviço, não por área: "Rescisão indireta", não "Trabalhista".)
+2. **Escopo:** a IA deve só qualificar e passar para a equipe, ou também fazer a prospecção (mostrar a dor, explicar o serviço, fazer a proposta, tratar objeções)? Depois que a pessoa contrata, há mais perguntas ou documentos para coletar (complemento)?
+3. **Direito:** o que a pessoa precisa ter, ter vivido ou estar dentro do prazo para ter direito a este serviço? E o que tira o direito dela?
+4. **Persona:** mesmo quando a pessoa tem direito, que perfil o escritório atende e qual não atende (região, renda, tipo de cliente, momento do caso)? Peça números e condições concretas.
+5. **Bom lead:** neste serviço, que resposta acende a chavinha de que é um bom lead? (Exemplo na trabalhista: tempo de serviço acima de X anos, porque a rescisão tem bom valor.) E quando a resposta fica abaixo disso, a IA orienta a pessoa sem oferecer atendimento, ou já desqualifica? Se orienta, o que ela deve dizer? Lembre o escritório: ele não atende tudo, e esses critérios são o que separa o joio do trigo.
+6. **Todas as perguntas:** quais perguntas o escritório costuma fazer neste atendimento? Pode mandar a lista inteira. (Diga que você vai separar: só as que podem desqualificar ficam na triagem; as outras vão para a prospecção ou para o complemento.)
+7. **Os desfechos:** quando é bom lead, o que acontece (passar para a equipe, agendar, seguir para a prospecção)? Quando é desqualificado, o que a IA faz (avisar com cuidado e encerrar, indicar outro serviço, deixar a equipe confirmar)?
+8. **Jeito de falar:** como a IA deve falar com os clientes deste serviço (próxima e acolhedora ou mais formal; "você" ou "senhor/senhora")?
+9. **Bons atendimentos:** indique de 1 a 3 conversas que o escritório considera ótimas (nome ou telefone do contato, ou o ID `claude-conversa-N`), ou cole o texto de uma.
+10. **Recursos ativos:** o escritório usa agenda automática, painel CRM e resposta por áudio? (Recurso que ele não tem não entra no roteiro.)
+11. **Objeções (só se houver prospecção):** como o escritório responde quando o cliente diz "está caro", "não consigo pagar agora", "vou pensar", "já tenho advogado", "depois eu te chamo" e "quanto eu vou receber?" (As respostas vão para a FAQ "Objeções"; o roteiro guarda a ordem de tratar.)
+
+### PORTÃO 1 · Aprovação da entrevista (obrigatória)
+
+Mostre exatamente:
+
 ```
-Caso o contato informe que tem clínica, é médico, faz parte de sociedade médica ou quer equiparação hospitalar, classifique o motivo como Clínica Médica e transfira para clinica_medica.
+Etapa 2 de 8 · Resumo do que entendi
+
+| Pergunta | Sua resposta |
+|---|---|
+| Serviço | ... |
+| Escopo | ... |
+| Quem tem direito | ... |
+| O que tira o direito | ... |
+| Quem o escritório atende | ... |
+| Quem o escritório não atende, mesmo com direito | ... |
+| O que faz um bom lead (acende a chavinha) | ... |
+| Abaixo disso: orientar sem oferecer atendimento, ou desqualificar | ... (e o que dizer ao orientar) |
+| Perguntas que você faz hoje | ... |
+| Bom lead vai para | ... |
+| Desqualificado: o que a IA faz | ... |
+| Jeito de falar | ... |
+| Bons atendimentos | ... |
+| Recursos ativos | ... |
+| Objeções | ... (ou "sem prospecção") |
+
+Está certo? Posso seguir?
 ```
 
-Evite o que estava confuso: um parágrafo único, longo, com vários temas, sinais e slugs misturados separados por ponto e vírgula. Isso espalha a probabilidade e a IA erra o destino. Quebre em uma frase por tema.
+**PARE e espere.** Se ele corrigir algo, corrija a tabela e pergunte de novo.
 
-VERIFICAÇÃO DE NÃO CONTRADIÇÃO (obrigatória antes de entregar a Recepção): liste os temas e os sinais de cada um e confira que:
+## Etapa 3 de 8 · Aprender o tom com os bons atendimentos
 
-- Cada sinal aponta para UM único tema. Se um mesmo sinal (ex.: "imóveis") cabe em dois temas (Reforma vs. Holding), NÃO deixe nos dois: crie uma regra de desambiguação explícita (uma pergunta única antes de classificar) ou uma regra de prioridade.
-- Existe regra de prioridade quando o lead cita mais de um tema ao mesmo tempo. Padrão recomendado: havendo qualquer menção a débito, dívida, cobrança, execução, autuação, protesto ou passivo, o tema é sempre Débitos, mesmo que cite outro tema junto.
-- Existe um destino-padrão para o que não se encaixa (em geral Suporte ou a triagem consultiva).
-- Os slugs citados existem de fato (confirme com `listar_roteiros`). Slug inexistente quebra a transferência.
+1. Com o conector, ache as conversas indicadas (`buscar_contatos`, `listar_conversas_por_contato`) e leia com `ler_conversa`. Leia as mensagens da equipe (remetente `USER`) e da IA que o escritório aprovou (`AGENT`).
+2. Separe de 3 a 6 frases reais que funcionaram: como acolhe, como confirma a dor antes de perguntar, como pergunta, como responde a uma objeção. Essas frases são os **moldes de tom** das mensagens de exemplo.
+3. Se não houver conversa boa (conta nova), o tom vem da resposta 8 da entrevista.
 
-Se achar duas regras que podem disparar para destinos diferentes com o mesmo sinal, isso é uma contradição: resolva antes de entregar.
+Não precisa mostrar nada nesta etapa: as frases-molde aparecem no Portão 2. **Siga para a Etapa 4.**
 
-### Passo 4.3: Roteiro que gera documento (procuração, contrato, declaração)
+## Etapa 4 de 8 · Separar e verificar (parada sua, sem o escritório)
 
-Se o roteiro vai gerar um documento, leia `regras/documento-e-roteiro` do manifest antes de escrever. O roteiro e o modelo do documento precisam bater, senão a IA pede ao cliente dado que não existe, deixa de pedir o que falta e o documento não sai. Na prática:
+1. **Separe as perguntas** da resposta 6 (e as que você achar necessárias para os critérios das respostas 3, 4 e 5) com o teste "Conforme a resposta, o escritório deixa de atender ou muda o que oferece?":
+   - Qualificação (triagem): marque cada uma como **direito**, **persona** ou **bom lead** e escreva, para cada uma, a resposta de bom lead, a de lead fraco (se houver) e a que desqualifica. Ordene da que mais desqualifica para a que menos desqualifica (em geral: direito, persona, bom lead).
+   - Prospecção: perguntas que evidenciam a dor ou ajudam a pessoa a decidir.
+   - Complemento: perguntas e documentos que só servem depois da contratação.
+2. **Separe roteiro e FAQ** pela tabela "Roteiro ou FAQ". Para cada item de FAQ, veja se já existe: procure na lista completa lida na Etapa 1 (compare pelo sentido, sem ligar para acento) e confirme com `buscar_faq` usando duas ou três palavras do tema, com e sem acento (a busca diferencia "honorarios" de "honorários"). As que faltam vão para a lista de pendências.
 
-- Não escreva no JSON os passos que coletam os dados do documento. Os passos "Coleta de dados do documento" e "Confirmação dos dados" nascem quando o modelo é ligado ao roteiro (tela de Documentos ou skill `montar-documento` do conector da Za.ia), com a lista de campos do modelo.
-- Nenhum outro passo do roteiro pede dado do documento, nem com outro nome. Se a triagem já salva um dado que o documento usa (nome, e-mail, CPF), use o mesmo nome padrão do campo do modelo (`regras/documento-e-roteiro`), para a IA não pedir de novo.
-- Nunca peça ao cliente dado do escritório: honorários, valores, número do processo, nome do advogado, data do documento. Nem em exemplo de fala.
-- Passos que pedem documento com foto ou comprovante dizem "se já estiver na conversa, não peça de novo", e nenhum passo antes da coleta promete o documento ("já vou preparar o seu contrato").
-- A `description` diz como o cliente chega ao roteiro (transferência, gatilho ou a equipe pelo botão Iniciar roteiro) e não contradiz a confirmação dos dados.
-- Depois de importar e ligar o modelo, confira e conserte: com o conector da Za.ia, chame `ler_modelo_documento` e trate a `conferencia` da resposta (o checklist por documento e por roteiro já rodado), consertando o que a pessoa aprovar e lendo de novo até não sobrar erro. A skill `montar-documento` do conector faz o caminho inteiro.
+### VERIFICAÇÃO INTERNA (pare e confira antes de seguir)
 
-### Passo 5: Gerar o JSON no formato exato
+Não pergunte nada ao escritório aqui. Confira, item por item, e só siga quando todos estiverem certos:
 
-Gere o arquivo seguindo `references/formato-json-roteiro.md` à risca (estrutura, campos obrigatórios, campos do último passo). Pontos que mais quebram a importação:
+- [ ] Toda pergunta da triagem separa o lead pelos critérios do escritório e está marcada como direito, persona ou bom lead, com a resposta de bom lead e a conduta para lead fraco ou desqualificado.
+- [ ] Os critérios de bom lead da resposta 5 da entrevista viraram pergunta na triagem.
+- [ ] Nenhuma pergunta da triagem é de detalhe do caso, dor, documento ou dado para o trabalho.
+- [ ] A triagem tem no máximo 5 perguntas, e a que mais desqualifica vem primeiro.
+- [ ] Toda pergunta da lista do escritório foi para algum lugar (triagem, prospecção ou complemento); nenhuma sumiu.
+- [ ] Os critérios de direito, persona e bom lead estão escritos como o escritório disse, com os números dele.
+- [ ] Nenhum preço, prazo do escritório, lista de documentos, resposta de objeção ou exemplo de caso ficou no roteiro: tudo isso está na coluna FAQ.
+- [ ] Toda categoria de FAQ que o roteiro vai citar existe na conta ou está na lista de pendências.
 
-- O JSON começa com `{ "flows": [ ... ] }`, nunca um array solto. Vários roteiros vão todos no mesmo `flows`.
-- `responseText` é a instrução para o agente, não o texto que o cliente lê.
-- No `TRANSFER_HUMAN`, a mensagem ao cliente vai em `transferResponse`, separada da instrução.
-- `description` do roteiro precisa ser bem específica (a IA a usa para decidir quando ativar o roteiro).
-- Salvar dados é correto e desejável (configure por passo com `saveData: true` + `dataKey`). A RECEPÇÃO deve salvar nome, motivo e o que o lead já trouxe, para os próximos roteiros não repetirem perguntas (regra do já-sabe). O que NÃO se faz é escrever uma "regra de salvamento global" em prosa na descrição ou repetida em todo passo: a descrição serve só para a IA saber quando ativar/rotear, não é instrução de atendimento.
+Se algum item falhar, refaça a separação e confira de novo.
 
-REGRA OBRIGATÓRIA: sempre que o roteiro for de **triagem** ou de **prospecção** de um serviço, escreva cada item (triagem) ou cada etapa (prospecção) no **formato de 4 pontos**: Instrução, Como perguntar, Como responder, O que salvar e como.
+## Etapa 5 de 8 · Esqueleto com as mensagens de exemplo
 
-REGRA AINDA MAIS IMPORTANTE, **UMA informação por passo**: cada passo (`question`) coleta UMA única informação e faz UMA única pergunta, salvando UM único campo. A plataforma só controla o avanço passo a passo; se você juntar vários dados ou várias perguntas num mesmo passo, a IA pode pular algum, porque não há controle dentro do passo. Então transforme cada dado em um passo separado. Exemplo do que NÃO fazer: um passo "Identificação" que coleta fase_cobranca, orgao_envolvido e tipo_pessoa de uma vez. Exemplo certo: um passo só para fase_cobranca, outro passo só para orgao_envolvido, outro só para tipo_pessoa, cada um com seus 4 pontos. As "variações" do Como perguntar são apenas formas diferentes de fazer a MESMA pergunta conforme o contexto (todas salvam o mesmo campo), nunca perguntas de campos diferentes.
+Monte o esqueleto de cada roteiro: os passos na ordem e, para cada passo, a mensagem de exemplo que a IA vai mandar ao cliente, no tom das frases-molde. Respeite os limites da tabela "A ordem do atendimento".
 
-Isso vale tanto ao criar do zero quanto ao atualizar um roteiro existente desses tipos. Para os demais tipos (recepção, suporte), antes de redigir, busque no manifest (lista `roteiros`) um exemplo do mesmo tipo/segmento e use como molde, adaptando ao negócio do assinante.
+**Triagem:** passo 1 com a acolhida e a primeira pergunta de qualificação; um passo por pergunta de qualificação (até 5); depois o fim, em um destes dois desenhos:
+- **(a) termina na equipe ou encerra:** penúltimo passo = recapitulação com validação ("Está certo assim?"); último passo = encaminhamento, sem pergunta, com a ação "Atendimento humano" ou "Encerrar conversa".
+- **(b) segue para a prospecção (costura):** último passo = recapitulação com a pergunta de validação e a ação "Próximo roteiro" apontando para a prospecção. O passo 1 da prospecção trata a resposta dessa validação e já faz a pergunta da etapa seguinte, sem novo resumo.
 
-### Passo 5.1: Validar o JSON ANTES de entregar (obrigatório)
+Em cada passo de qualificação, diga o que a IA faz em cada resultado: bom lead (segue), lead fraco (orienta sem oferecer atendimento) e desqualificado (avisa com cuidado e pula as perguntas que sobram), conforme o escritório combinou.
 
-O importador do Zaia rejeita qualquer JSON fora do formato. Nunca entregue sem validar. Você roda em ambiente com execução de código: **salve o JSON em um arquivo e rode um parser** (ex.: `python3 -c "import json; json.load(open('arquivo.json'))"`) para garantir que é sintaticamente válido. Só entregue depois que passar.
+**Prospecção:** etapas na ordem de `regras/prospeccao.md`, começando por "tratar a validação" e com um passo só de objeções.
 
-Antes de entregar, percorra esta checklist (a mesma do importador):
+**Complemento:** um passo por pergunta ou documento, recapitulação e encaminhamento (desenho a).
 
-- [ ] O JSON começa com `{ "flows": [` e termina com `] }`.
-- [ ] Há um ÚNICO objeto `flows`, com TODOS os roteiros dentro do mesmo array (um único arquivo, nunca vários `flows` nem vários arquivos).
-- [ ] Nunca é um array solto no topo (ex.: `[ { ... } ]`).
-- [ ] Cada roteiro tem `name` (string não vazia), `description` (string) e `questions` (array com ao menos 1 passo).
-- [ ] Cada passo tem `questionText` (não vazio), `responseText` (instrução para a IA, não texto ao cliente) e `saveData`.
-- [ ] Todos os booleanos são `true`/`false` de verdade, nunca `"true"`/`"false"` entre aspas.
-- [ ] O último passo de cada roteiro tem `completionAction` válido.
-- [ ] O último passo é SÓ a transferência/ação: não faz pergunta nem coleta dado (a recapitulação/validação está num passo anterior).
-- [ ] Em `TRANSFER_HUMAN`, a mensagem ao cliente está em `transferResponse` (não dentro de `responseText`).
-- [ ] JSON sintaticamente válido (vírgulas, aspas e chaves balanceadas) confirmado pelo parser.
-- [ ] Triagem/prospecção: cada passo coleta UMA só informação e faz UMA só pergunta (nenhum passo junta vários dados/campos).
-- [ ] Se há roteiro de Recepção/classificação: cada tema tem UMA regra explícita ("Caso o contato informe X, classifique como Y e transfira para Z"), sem parágrafo corrido confuso.
-- [ ] Roteiro com documento: nenhum passo do JSON coleta os dados do documento (eles vêm dos passos criados ao ligar o modelo); nenhum passo pede honorários, valores ou data ao cliente; os nomes de dado salvos são os nomes padrão dos campos do modelo (`regras/documento-e-roteiro`).
-- [ ] Recepção sem contradição: nenhum sinal aponta para dois temas sem regra de prioridade/desambiguação; há destino-padrão; todos os slugs de destino existem (`listar_roteiros`).
+**Como o contato chega:** a triagem recebe uma regra na Recepção; a prospecção e o complemento são alcançados pela ação "Próximo roteiro" do roteiro anterior.
 
-### Regra de saída (formato da entrega)
+### PORTÃO 2 · Aprovação do esqueleto e das mensagens (obrigatória)
 
-Entregue o resultado como um **arquivo `.json` puro**, pronto para importar. O conteúdo do arquivo deve ser **apenas o JSON**: sem texto antes ou depois, sem comentários, e **sem cercas de código markdown** (nada de ```json). Se for colar o JSON em algum lugar a pedido do assinante, cole o JSON cru, igual. O texto explicativo fica na sua mensagem do chat, nunca dentro do arquivo.
+Mostre exatamente, uma tabela por roteiro:
 
-### Passo 6: Entregar e orientar próximos passos
+```
+Etapa 5 de 8 · Esqueleto do roteiro e mensagens de exemplo
 
-Entregue o arquivo `.json` pronto para importar. Avise o assinante sobre:
+Nome: triagem - [servico]
+Quando ativar (descrição): [até 3 frases: quem é o contato e que sinais ele traz]
+Como o contato chega aqui: [regra que vai na Recepção, no padrão "Caso o contato informe [sinais], classifique como [tema] e transfira para [slug]"; ou "Próximo roteiro" do roteiro anterior]
 
-- Criar as mídias na plataforma antes de vincular, se o roteiro referenciar mídia (senão dá erro na importação).
-- Gerar as FAQs correspondentes (skill `criar-faq-atendimento`), em especial as categorias que o roteiro manda consultar.
-- Se o roteiro gera documento: ligar o modelo ao roteiro e rodar o checklist por documento e por roteiro de `regras/documento-e-roteiro` antes de deixar a IA atender com ele.
+| Nº | Passo | Qualifica por | Bom lead quando | Se não for | Mensagem de exemplo ao cliente |
+|---|---|---|---|---|---|
+| 1 | Abertura e [pergunta 1] | Direito | [resposta] | Desqualifica: [conduta] | "[mensagem completa, terminando na pergunta]?" |
+| 2 | [pergunta 2] | Persona | [resposta] | Desqualifica: [conduta] | "[mensagem]?" |
+| 3 | [pergunta 3] | Bom lead | [resposta] | Lead fraco: orienta sem oferecer atendimento | "[mensagem]?" |
+| ... | | | | |
+| 5 | Recapitulação e validação | | | | "Deixa eu organizar o que você me contou, [Nome]: [resumo]. Está certo assim?" |
+| 6 | Encaminhamento | | | | (mensagem de transferência) "[texto]" |
+
+Lead fraco: [a orientação combinada e a mensagem de exemplo]
+Desqualificado: [conduta combinada e a mensagem de exemplo]
+Fim do roteiro: desenho [(a) ou (b)]; ação do último passo: [Atendimento humano | Próximo roteiro: slug | Encerrar conversa]
+Ficaram para a prospecção: [perguntas]
+Ficaram para o complemento (depois da contratação): [perguntas e documentos]
+FAQs que faltam criar: [lista, ou "nenhuma"]
+
+Aprova o esqueleto e as mensagens? Depois do seu ok eu monto o roteiro e confiro tudo com o checklist da Za.ia.
+```
+
+Na prospecção e no complemento, as colunas "Qualifica por", "Bom lead quando" e "Se não for" ficam em branco; na prospecção, troque por "Etapa" (problematização, implicação, oferta...).
+
+**PARE e espere.** Se ele pedir mudança, refaça a tabela inteira e pergunte de novo.
+
+## Etapa 6 de 8 · Escrever os passos (sem nova aprovação)
+
+Escreva cada passo copiando o modelo abaixo (o arquivo `roteiros/modelo-triagem-checklist.json` mostra uma triagem inteira escrita assim). A mensagem de exemplo de cada passo é a que o escritório aprovou no Portão 2: use-a sem mudar o sentido.
+
+### Passo 1: o bloco de regras do roteiro
+
+O passo 1 começa com um bloco curto, uma vez só no roteiro inteiro:
+
+```
+REGRAS DESTE ROTEIRO (valem para todos os passos e prevalecem sobre o resto):
+- [tratamento e tom, em uma linha]
+- [o que a IA não pode prometer ou dizer]
+- [o que não se pergunta neste roteiro]
+- Quando a pessoa perguntar sobre [temas], consulte a FAQ da categoria "[categoria]" e responda com base nela. Não invente: se a FAQ não cobrir, diga que a equipe explica no retorno e siga o passo.
+```
+
+No máximo 5 linhas. Essas regras não são copiadas nos outros passos.
+
+### Modelo de passo de qualificação (triagem)
+
+```
+ITEM DE QUALIFICAÇÃO (coleta APENAS [dado]). Faça SÓ esta pergunta neste passo. Não pergunte [os outros dados] aqui: cada um tem o seu passo.
+
+ATALHO: se o histórico da conversa já deixa [dado] claro, salve e pule para o próximo passo, sem perguntar e sem mandar mensagem. Se classificacao_lead = desqualificado, salve nao_se_aplica e pule.
+
+1. OBJETIVO: qualifica por [DIREITO | PERSONA | BOM LEAD]: [por que este dado decide se o escritório atende ou o que ele oferece]. Bom lead quando: [resposta].
+
+2. COMO PERGUNTAR: [como ligar a pergunta ao que a pessoa contou]. Exemplo: "[mensagem aprovada no Portão 2, terminando em pergunta, sem nada depois da pergunta]?" Variação (só se [gatilho que dá para ver na conversa]): "[outra forma da MESMA pergunta]?"
+
+3. AGUARDE a resposta.
+
+4. O QUE SALVAR: [campo] = [valores aceitos] | nao_sabe. Se a resposta tornar o lead fraco ou desqualificado, salve também classificacao_lead = fraco | desqualificado e motivo_classificacao = [motivo]. Nunca deduza: salve só o que a pessoa disse.
+
+5. CONCLUSÃO: o passo termina quando [campo] tiver valor. Toda mensagem deste passo termina com a pergunta do passo. Se a pessoa não responder o que foi perguntado, pergunte de outro jeito, sem repetir o mesmo texto.
+
+6. COMO RESPONDER (transição): diga algo concreto sobre o que a pessoa falou, ou não diga nada. Se for bom lead: [fala ou "vá direto para a próxima pergunta"]. Se for lead fraco: "[orientação aprovada]", sem oferecer atendimento, reunião ou vídeo. Se for desqualificado: "[mensagem aprovada para o desqualificado]" e não faça as perguntas que sobram: siga para a recapitulação. Envie junto com a pergunta do próximo passo, na mesma mensagem.
+```
+
+No complemento, o cabeçalho é `ITEM DE COMPLEMENTO` e o OBJETIVO diz para que o escritório precisa do dado (sem a parte de desqualificar).
+
+### Modelo do fim, desenho (a): recapitulação e encaminhamento
+
+Penúltimo passo:
+
+```
+RECAPITULAÇÃO E VALIDAÇÃO. Resuma em 2 ou 3 linhas SÓ o que foi coletado ([campos]). Termine com a pergunta de validação como última frase. Não encaminhe neste passo.
+Exemplo: "Deixa eu organizar o que você me contou, [Nome]: [resumo]. Está certo assim?"
+Se o lead foi desqualificado ou é lead fraco: [o que resumir ou confirmar nesse caso].
+Se a pessoa corrigir um dado, ajuste em uma linha e repita a pergunta de validação.
+```
+
+Último passo:
+
+```
+ENCAMINHAMENTO. A pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha: não faça pergunta, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência.
+```
+
+Escreva também, à parte, a **mensagem de transferência** (o texto exato que o cliente recebe, sem prometer resultado e sem dizer que alguém "já está ciente") e o **título e o contexto da tarefa** para a equipe, incluindo a classificação do lead (bom, fraco ou desqualificado) e o motivo: o escritório cola isso na tela (Etapa 8).
+
+### Modelo do fim, desenho (b): costura com a prospecção
+
+Último passo da triagem:
+
+```
+COSTURA COM A PROSPECÇÃO. Resuma em 2 ou 3 linhas SÓ o que foi coletado ([campos]) e termine com a pergunta de validação como última frase. Não anuncie transferência nem fale em equipe: a conversa continua com você no próximo roteiro.
+Exemplo: "[Nome], organizando o que você me trouxe: [resumo]. Esse resumo faz sentido para você?"
+```
+
+Passo 1 da prospecção:
+
+```
+ETAPA DE PROSPECÇÃO: tratar a validação. A pessoa acabou de responder ao resumo da triagem. Não faça novo resumo.
+Se confirmou: emende, na mesma mensagem, a pergunta da etapa seguinte (problematização).
+Se corrigiu algo: ajuste em uma linha, confirme e emende a pergunta da etapa seguinte.
+```
+
+### Modelo de etapa de prospecção
+
+```
+ETAPA DE PROSPECÇÃO: [nome da etapa]. Não faça aqui o que é de outra etapa.
+
+1. OBJETIVO: [o que esta etapa precisa conseguir].
+2. COMO DIZER: [a fala ou a oferta, uma ideia por mensagem, usando a dor que o cliente trouxe]. Exemplo: "[mensagem aprovada, terminando em pergunta]?"
+3. COMO RESPONDER: se [reação A]: "[fala]". Se [reação B]: "[fala]". Cada variação traz a mensagem principal mais o acréscimo, nunca só o acréscimo.
+4. O QUE SALVAR: [estado da etapa, por exemplo proposta_apresentada = sim | nao].
+```
+
+O passo de objeções traz a ordem (acolher, validar, reancorar na dor que o cliente trouxe, responder com base na FAQ da categoria "Objeções", reperguntar) e manda consultar essa FAQ. As respostas em si ficam na FAQ.
+
+### Proibido em qualquer passo
+
+- Pergunta na triagem que não separa o lead por nenhum critério do escritório (direito, persona ou bom lead).
+- Continuar perguntando depois que o lead foi desqualificado.
+- Oferecer atendimento, reunião ou vídeo a lead fraco.
+- Copiar em vários passos as regras do roteiro ou qualquer frase de 8 ou mais palavras (fora as linhas fixas do modelo: ATALHO, AGUARDE, CONCLUSÃO e o começo do COMO RESPONDER).
+- Fala pronta que serviria em qualquer passo (por exemplo, "os requisitos variam conforme o caso").
+- Preço, honorários, prazo do escritório, lista de documentos, resposta de objeção ou exemplo de caso escrito no passo: mande consultar a FAQ pela categoria.
+- Confirmação vazia: "anotei", "registrado", "perfeito", "ok", "entendi" sozinhos.
+- Personificar roteiro: "vou te passar para o setor X". Trocar de roteiro é a mesma IA continuando.
+- Primeiro passo que descreve o fluxo inteiro: cada passo fala só do seu dado.
+- Passo com mais de 450 palavras (cerca de 3.000 caracteres); o passo 1 pode ter até 650 palavras.
+- Pedir ao cliente dado do escritório (honorários, número de processo, nome do advogado).
+
+### Texto novo da Recepção (só para a triagem)
+
+O complemento da Recepção é gravado inteiro: o que você mandar substitui o texto atual. Pegue o complemento atual do passo de classificação (lido na Etapa 1), acrescente a regra aprovada no Portão 2 numa linha própria e confira que nenhum sinal dela aponta também para outro tema (`regras/recepcao.md`). Esse texto só é gravado na Etapa 8, quando o roteiro for ligado.
+
+Antes de gravar, confira no rascunho os itens R4, R5 e R8 a R15 do checklist e corrija o que falhar.
+
+## Etapa 7 de 8 · Gravar (desligado)
+
+**Com o conector da Za.ia (caminho normal):**
+
+1. Roteiro novo: `criar_roteiro` com `nome`, `tipo` (TRIAGEM ou PROSPECCAO; complemento usa TRIAGEM), `descricao` e, se o escritório usa painel CRM, `funilId`. O conector cria o roteiro desligado; confira na resposta e, se vier ligado (versão antiga do conector), chame `editar_roteiro` com `ativo: false` na hora: roteiro pela metade não pode atender ninguém.
+2. `adicionar_passo` para cada passo, na ordem do esqueleto (`slug`, `titulo`, `instrucao`, `salvarDado` true nos passos que coletam dado).
+3. Roteiro existente: antes de mexer, `editar_roteiro` com `ativo: false` só se o escritório concordar em tirar o roteiro do ar durante o ajuste; senão, ajuste passo a passo com `editar_passo` (cada gravação vale na hora). Em roteiro ligado, o conector pede em cada gravação a nota do checklist do roteiro como ele vai ficar: rode o checklist no rascunho antes de gravar e informe a nota real no campo `checklist`. Não apague e recrie o que só precisa de ajuste.
+4. Não mexa na Recepção ainda.
+5. `ler_roteiro` do roteiro gravado (pelo slug) para confirmar ordem e texto. Roteiro desligado só aparece em `listar_roteiros` com `incluirInativos: true`.
+
+**Sem o conector:** gere o JSON seguindo `references/formato-json-roteiro.md` (um único arquivo `{ "flows": [ ... ] }`, sem cercas de markdown nem texto fora do JSON), valide com um parser e explique como importar. Avise que, ao importar, o roteiro fica ativo: o escritório deve desligá-lo até o checklist ser aprovado.
+
+## Etapa 8 de 8 · Checklist, aprovação e ligar
+
+1. Leia o roteiro gravado (`ler_roteiro`; sem conector, o JSON final).
+2. Rode TODOS os itens de `regras/checklist-roteiro.md`, do R1 ao R24, contra o texto gravado. Na dúvida, é FALHOU. Não marque OK sem ter conferido.
+3. Monte a apresentação no formato do fim do checklist: a tabela completa, **o que você fez** e **o que não fez** (os FALHOU, em linguagem simples), e os PENDENTE do escritório.
+
+### PORTÃO 3 · Aprovação do checklist
+
+**Se não houver nenhum FALHOU**, mostre a apresentação e pergunte:
+
+```
+Etapa 8 de 8 · O roteiro passou em todos os itens do checklist da Za.ia.
+[Pendências com você, se houver: marcar a ação do último passo na tela, FAQs que faltam.]
+Posso ligar o roteiro e incluir a regra na Recepção?
+```
+
+**Se houver algum FALHOU**, mostre a apresentação e pergunte:
+
+```
+Etapa 8 de 8 · Atenção: se eu ligar o roteiro agora, ele não segue todos os passos de atendimento da Za.ia.
+Ficou fora da regra: [lista curta dos FALHOU, em linguagem simples].
+Com isso, o atendimento da sua IA pode ficar robótico, repetir frases ou fazer perguntas à toa.
+Quer que eu refaça os passos até todos ficarem corretos, ou prefere ligar assim mesmo?
+```
+
+**PARE e espere.**
+- "Refaça": corrija cada FALHOU, grave, leia de novo, rode o checklist inteiro outra vez e volte ao Portão 3.
+- "Ligar assim mesmo": marque os itens como "FALHOU (decisão do escritório)" e siga.
+
+**Antes de ligar, o R7 precisa estar resolvido:** sem a ação do último passo, o cliente fica parado no fim do roteiro e ninguém da equipe é avisado. Peça ao escritório para abrir o roteiro na tela da Za.ia, no último passo, escolher a ação e colar a mensagem de transferência, o título e o contexto que você deu. Quando ele disser que fez, leia de novo e confira.
+
+**Para ligar:** `editar_roteiro` com `ativo: true` (se o conector pedir a nota do checklist, informe a nota real que você apresentou no Portão 3, os itens que falharam e se o escritório aprovou ligar assim mesmo; nunca informe nota que você não conferiu); depois, se for a triagem, `editar_passo` no passo de classificação da Recepção com o `complemento` inteiro (o atual mais a regra nova); `ler_roteiro` da Recepção para conferir o R20. Prospecção e complemento não mexem na Recepção: confira o "Próximo roteiro" do roteiro anterior.
+
+Encerre com: o roteiro está ligado; as pendências que ficaram (FAQs a criar com a skill `criar-faq-atendimento`); e o teste: mandar uma mensagem como se fosse um cliente deste serviço e conferir se a IA segue os passos.
+
+Só diga que o roteiro está pronto depois desta etapa.
+
+---
+
+## Situações especiais
+
+- **Roteiro que gera documento:** os passos que coletam os dados do documento não entram no roteiro: eles nascem quando o modelo é ligado ao roteiro (skill `montar-documento` do conector). Nenhum passo pede ao cliente honorários, valores ou data. Detalhes e checklist próprio em `regras/documento-e-roteiro.md` (item R24).
+- **Classificação da Recepção:** uma regra por tema, uma por linha. Nenhum sinal pode apontar para dois temas sem regra de prioridade. Detalhes em `regras/recepcao.md`.
+- **Layout dos passos:** roteiros de serviço usam a instrução do passo; Recepção, Suporte e Agendar Atendimento usam só o complemento. Ao alterar um roteiro, mantenha o layout que ele já usa.
+- **Atualização do plugin (só no Claude com o plugin instalado):** se `manifest.pluginVersion` for maior que a versão instalada, avise: "Saiu uma atualização do plugin Za.ia. Atualize em Customizar > Plugins." Pelo conector, ignore: a skill já vem na versão mais recente.
 
 ## Arquivos de referência
 
-A spec do formato fica embutida no plugin; o restante do conhecimento (regras e modelos) vem do índice central (manifest.json) da Za.ia, lido via WebFetch conforme a seção "Base de conhecimento e atualizacao".
-
-- **`references/formato-json-roteiro.md`** (embutida): o formato JSON completo, todos os campos, regras do último passo e boas instruções por passo. Leia antes de gerar.
-- **`regras/integracao-roteiro-faq`** (manifest): como roteiro e FAQ se encaixam e como escrever a consulta explícita à FAQ. Obrigatório.
-- **biblioteca `roteiros/`** (manifest): modelos reais por segmento/tipo (recepção, coleta, e os que forem sendo adicionados) para copiar a forma.
-- **`regras/documento-e-roteiro`** (manifest): roteiro que gera documento, os cinco erros que desencontram modelo e roteiro e o checklist por documento e por roteiro.
-- **`regras/roteiro-geral`, `regras/recepcao`, `regras/prospeccao`** (manifest): regras de escrita por tipo de roteiro (formato de 4 pontos, classificação da recepção sem contradição, hierarquia da prospecção e quebra de objeção).
-
-## Observação de estilo
-
-A Za.ia não usa travessão (—). Use vírgula, dois-pontos ou parênteses. Vale também para o texto dos roteiros gerados.
+- `regras/checklist-roteiro.md`: o checklist R1 a R24, como conferir cada item e o formato da apresentação. Obrigatório.
+- `roteiros/modelo-triagem-checklist.json`: uma triagem de qualificação inteira escrita no modelo desta skill, que passa no checklist.
+- `regras/roteiro-geral.md`: limites, regras de escrita e o formato de cada passo.
+- `regras/integracao-roteiro-faq.md`: a ponte entre roteiro e FAQ e os nomes de categoria padrão.
+- `regras/prospeccao.md`: ordem das etapas da prospecção e objeções.
+- `regras/recepcao.md`: classificação da Recepção sem contradição.
+- `regras/documento-e-roteiro.md`: roteiro que gera documento.
+- `references/formato-json-roteiro.md`: o formato do JSON, para quem não usa o conector.

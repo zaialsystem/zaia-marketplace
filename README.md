@@ -13,8 +13,8 @@ O plugin ajuda o assinante a refinar e operar o atendimento de ponta a ponta: co
 
 - `configurar-zaia`: setup do plugin, o assinante decide tudo que é dele (paths, partes da análise, horários, limiares, branding das peças, modo/cadência) e grava num config local.
 - `diagnosticar-atendimento-ia`: explica por que a IA respondeu de um jeito e ensina a ajustar o roteiro ou a FAQ para o erro não se repetir.
-- `criar-roteiro-atendimento`: entrevista o assinante sobre o negócio e gera o roteiro no formato JSON da plataforma (chave `flows`), pronto para importar.
-- `criar-faq-atendimento`: monta a base de conhecimento (FAQ) no formato JSON (chave `faqs`) que a IA consulta durante o atendimento.
+- `criar-roteiro-atendimento`: cria ou refaz o roteiro em 8 etapas, com aprovação do assinante na entrevista e no esqueleto (com as mensagens de exemplo), triagem só de qualificação e o checklist R1 a R24 apresentado no fim. Grava pelo conector da Za.ia ou gera o JSON (chave `flows`).
+- `criar-faq-atendimento`: cria ou melhora a FAQ em 5 etapas, com aprovação do assinante na entrevista e no mapa com as respostas, e fecha com o checklist F1 a F12. Grava pelo conector da Za.ia ou gera o JSON (chave `faqs`).
 - `recomendar-faq-da-semana`: lê os atendimentos da semana e sugere FAQs novas a partir do que mais se repetiu nas conversas.
 - `rotina-analise-diaria`: varre o dia e entrega pendências, contatos em silêncio, follow-ups e lembretes, já com rascunhos de mensagem para aprovar.
 - `automacao-pecas`: detecta atendimentos de coleta concluídos e gera a peça em `.docx` para o assinante revisar e assinar.

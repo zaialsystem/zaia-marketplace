@@ -114,13 +114,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (tipo de assédio, quem pratica, habitualidade, testemunhas/queixa, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (tipo de assédio, quem pratica, habitualidade, testemunhas/queixa, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Assédio",
           "contextText": "Lead [nome] relata assédio no trabalho. Resumo: tipo de assédio e o que foi dito/feito (palavras exatas), gravidade, quem pratica (superior ou colega), habitualidade e exposição, testemunhas e queixa ao RH, função, tempo de empresa e salário. Avaliar viabilidade e marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -149,13 +155,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (tempo de gestação, se a empresa sabia, objetivo, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (tempo de gestação, se a empresa sabia, objetivo, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Gestante",
           "contextText": "Lead [nome] foi demitida estando grávida. Resumo: tempo de gestação na demissão, se já estava grávida durante o vínculo, se a empresa sabia/foi comunicada, objetivo (reintegração ou indenização), função, tempo de empresa e salário. Caso costuma ser viável. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -184,13 +196,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (momento da demissão, problema de saúde, afastamento INSS, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (momento da demissão, problema de saúde, afastamento INSS, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Problema de saúde",
           "contextText": "Lead [nome] foi demitido relacionado a problema de saúde. Resumo: momento da demissão (de atestado/afastado ou na volta), qual o problema (verificar se é doença ocupacional), afastamento pelo INSS e duração, função, tempo de empresa e salário. Avaliar estabilidade e viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -224,13 +242,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (gravidade, conhecimento da empresa, testemunhas, auxílio/afastamento, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (gravidade, conhecimento da empresa, testemunhas, auxílio/afastamento, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Acidente de trabalho",
           "contextText": "Lead [nome] sofreu acidente de trabalho. Resumo: gravidade (perda de membro/incapacidade/sequela), se a empresa teve conhecimento, testemunhas, auxílio da empresa e afastamento, função, tempo de empresa e salário. Avaliar estabilidade e viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -259,13 +283,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (função contratada, acúmulo ou desvio, prova, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (função contratada, acúmulo ou desvio, prova, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Acúmulo ou desvio de função",
           "contextText": "Lead [nome] relata acúmulo ou desvio de função. Resumo: função contratada, se é acúmulo (função principal mais outra) ou desvio (contratada para uma e exercia outra), prova (documento/mensagens/testemunho), tempo de empresa e salário. Avaliar viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -289,13 +319,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (benefício no período, provas do vínculo, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (benefício no período, provas do vínculo, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Sem registro na carteira",
           "contextText": "Lead [nome] trabalha/trabalhou sem registro na carteira. Resumo: se recebia auxílio/benefício do governo no mesmo período, provas do vínculo (testemunhas/mensagens/comprovantes), função, tempo de trabalho e salário. Avaliar viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -319,13 +355,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (exposição, EPI, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (exposição, EPI, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Insalubridade ou periculosidade",
           "contextText": "Lead [nome] não recebe adicional de insalubridade/periculosidade. Resumo: exposição (ruído, calor, câmara fria, combustíveis/produtos químicos, área de risco), fornecimento de EPI, função, tempo de empresa e salário. Avaliar viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -354,13 +396,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (escala, cartão de ponto, intervalo, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (escala, cartão de ponto, intervalo, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Jornada (folga e hora extra)",
           "contextText": "Lead [nome] relata problemas de jornada (sem folga / sem hora extra). Resumo: escala de trabalho (dias, horas, folgas), assina cartão de ponto, intervalo de almoço/refeição, função, tempo de empresa e salário. Avaliar viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -394,13 +442,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (contrato PJ e função, habitualidade, pagamento e liberdade, punição por falta, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (contrato PJ e função, habitualidade, pagamento e liberdade, punição por falta, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Pejotização",
           "contextText": "Lead [nome] foi contratado como PJ mas atua como CLT. Resumo: contrato PJ e função, habitualidade/escala, forma de pagamento e liberdade de agenda, punição por falta (subordinação), tempo de empresa e salário. Avaliar vínculo e viabilidade. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     },
@@ -419,13 +473,19 @@
           "saveData": true
         },
         {
-          "questionText": "Recapitulação, validação e encaminhamento",
-          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (detalhe do problema, função, tempo e salário). Termine SEMPRE com a pergunta de validação, na MESMA mensagem, e então encaminhe para a equipe avaliar e marcar o atendimento com a [advogado(a) responsável].\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim? Se estiver, já passo o seu caso para a nossa equipe avaliar e a gente retorna pra marcar o seu atendimento com a [advogado(a) responsável].'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
-          "saveData": true,
+          "questionText": "Recapitulação e validação",
+          "responseText": "Instrução ao agente: encerre a triagem com uma recapitulação curta e calorosa, usando SÓ o que foi coletado (detalhe do problema, função, tempo e salário). Termine SEMPRE com a pergunta de validação como ÚLTIMA frase da mensagem. Não encaminhe neste passo: o encaminhamento é o passo seguinte, depois que a pessoa confirmar o resumo.\n\nModelo: 'Deixa eu organizar o que você me contou, [Nome]: [resumo em 2 a 3 linhas com os dados coletados]. Está certo assim?'\n\nPROIBIDO: prometer ganho de causa, cravar valor de honorários, dar parecer técnico, dizer que 'já está resolvido' ou 'o(a) responsável já está ciente'. Se a pessoa corrigir um dado, ajuste em uma linha, repita a pergunta de validação e conclua. Deixe claro que o retorno não é imediato: será em breve, num futuro próximo.",
+          "saveData": true
+        },
+        {
+          "questionText": "Encaminhamento para a equipe",
+          "responseText": "Instrução ao agente: a pessoa já confirmou o resumo no passo anterior. Neste passo você só encaminha para a equipe: não faça pergunta nova, não peça dado e não repita o resumo. A mensagem ao cliente é a mensagem de transferência. PROIBIDO: prometer ganho de causa, cravar valor de honorários, dizer que o(a) responsável já está ciente ou que o retorno é imediato.",
+          "saveData": false,
           "completionAction": "TRANSFER_HUMAN",
           "titulo": "Triagem rescisão indireta: Outros motivos",
           "contextText": "Lead [nome] quer sair da empresa sem perder direitos por um motivo fora das categorias mapeadas. Resumo: detalhamento do problema, função, tempo de empresa e salário. A equipe deve avaliar o enquadramento. Marcar atendimento.",
-          "transferDeadline": "1 dia útil"
+          "transferDeadline": "1 dia útil",
+          "transferResponse": "Obrigada, [Nome]. Já passei o seu caso para a nossa equipe avaliar, e a gente retorna em breve para marcar o seu atendimento com a [advogado(a) responsável]."
         }
       ]
     }

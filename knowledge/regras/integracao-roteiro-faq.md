@@ -9,6 +9,22 @@ Roteiro e FAQ não competem, eles trabalham juntos. Entender essa divisão (e a 
 
 Durante o atendimento, quando o cliente faz uma pergunta fora do fluxo, a IA consulta a FAQ para responder sem perder o fio do roteiro. O roteiro mantém o rumo; a FAQ alimenta as respostas pontuais.
 
+## Nomes de categoria padrão
+
+Roteiro e FAQ precisam usar o MESMO nome de categoria, senão a consulta do roteiro não acha a FAQ. Use estes nomes, com acento:
+
+| Categoria | O que guarda |
+|---|---|
+| Como funciona | Como é o atendimento do começo ao fim, se a primeira análise é gratuita, onde e como atende |
+| Honorários e pagamento | Como o escritório cobra e as formas de pagamento |
+| Prazos | Prazos do escritório (retorno, análise, entrega) e estimativas de duração |
+| Documentos | Documentos necessários por serviço |
+| Objeções | Uma FAQ por objeção, com a resposta no tom do escritório |
+| Exemplos de casos | Uma FAQ por caso (pergunta no padrão "Exemplo de caso: [perfil]") |
+| [Nome do serviço] | Dúvidas específicas de cada serviço |
+
+Se a conta já usa outro nome para a mesma coisa, mantenha o nome da conta e use esse mesmo nome nos roteiros. Ao comparar nomes, ignore acento e maiúscula.
+
 ## A ponte: o roteiro deve pedir consulta explícita ao FAQ nos temas importantes
 
 Este é o ponto que mais se perde. Não basta a FAQ existir. Em temas importantes, **o passo do roteiro precisa instruir a IA, em texto, a consultar a FAQ** antes de responder. Sem esse pedido explícito, a IA pode improvisar a resposta em vez de usar o conhecimento curado, e aí erra preço, prazo ou exemplo.

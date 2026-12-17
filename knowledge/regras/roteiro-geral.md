@@ -2,10 +2,21 @@
 
 A IA é probabilística: ela segue melhor instruções concretas, com exemplos e destino-padrão para o que não se encaixa. Roteiro vago gera atendimento imprevisível. Estas são as regras gerais que valem para qualquer roteiro, mais o formato detalhado de cada passo de triagem e prospecção.
 
+## Limites (valem sobre qualquer outro trecho desta base)
+
+| Tipo | Limite |
+|---|---|
+| Triagem (é a qualificação) | No máximo 5 perguntas, todas de qualificação (direito, persona ou bom lead), e no máximo 8 passos ao todo (até 5 perguntas, a primeira já com a acolhida; recapitulação com validação; encaminhamento). |
+| Prospecção | No máximo 10 passos. As objeções ficam num passo só, com um caso por objeção. |
+| Complemento (depois da contratação) | No máximo 12 passos. Mais que isso, divida em dois. |
+| Qualquer passo | No máximo 3.000 caracteres (o primeiro pode ter até 4.500). |
+
+"Uma informação por passo" e estes limites andam juntos, e a triagem só pergunta o que separa o lead bom do resto pelos critérios do escritório. Teste de cada pergunta: "conforme a resposta, o escritório deixa de atender ou muda o que oferece?". Se sim, é qualificação (triagem). Se não, e ela evidencia a dor ou ajuda a decidir, vai para a prospecção. Se não, e só serve para o trabalho depois de contratado, vai para o complemento. Antes de entregar qualquer roteiro, rode o checklist de `checklist-roteiro.md` (itens R1 a R24) no roteiro gravado.
+
 ## Princípios gerais
 
 - **Uma informação por passo**: cada passo coleta um único dado e faz uma única pergunta, salvando um único campo. A plataforma só controla o avanço passo a passo; juntar vários dados num passo faz a IA pular dados (não há controle dentro do passo).
-- **O último passo é só a transferência/ação** (`TRANSFER_HUMAN`, `TRANSFER_DEPARTMENT` ou `END_CONVERSATION`), sem pergunta. Senão a IA manda duas perguntas juntas ao transferir (a deste passo e a primeira do roteiro de destino). A recapitulação/validação vai num passo antes.
+- **O último passo é só a transferência/ação** (`TRANSFER_HUMAN`, `TRANSFER_DEPARTMENT` ou `END_CONVERSATION`), sem pergunta. Senão a IA manda duas perguntas juntas ao transferir (a deste passo e a primeira do roteiro de destino). A recapitulação/validação vai num passo antes. Exceção única: a costura com a prospecção, em que o último passo da triagem é a recapitulação com a pergunta de validação e a ação "Próximo roteiro", e o passo 1 da prospecção trata a resposta sem novo resumo (checklist R6, desenho b).
 - **Regra do já-sabe**: se o dado já está no histórico, a IA salva e pula o passo, sem perguntar nem mandar transição. Em triagem, o padrão é pular.
 - **CONTEXTUALIZE**: toda pergunta precisa fazer sentido com o que já foi dito; confirme a dor específica do lead antes de perguntar.
 - **Nada de mensagens genéricas** ("já registrei", "anotei", "perfeito", "ok"). Melhor não responder nada do que mandar genérico.
@@ -46,11 +57,11 @@ Por quê: [uma linha explicando o princípio]
 
 Transforme cada erro real diagnosticado em um par desses. O erro de hoje vira a vacina de amanhã.
 
-### 5. Coloque as regras que não podem ser quebradas em um bloco no topo
-Um bloco de "regras invioláveis" no início do passo, dizendo que elas prevalecem sobre qualquer outro trecho, resolve a maioria dos conflitos. Ex.: neutralidade, nunca prometer, sempre nomear o responsável, não oferecer ações.
+### 5. Coloque as regras que não podem ser quebradas em um bloco no topo do PRIMEIRO passo
+Um bloco curto `REGRAS DESTE ROTEIRO` (no máximo 5 linhas) no início do primeiro passo, dizendo que elas prevalecem sobre qualquer outro trecho, resolve a maioria dos conflitos. Ex.: neutralidade, nunca prometer, sempre nomear o responsável, não oferecer ações. Não cole esse bloco em todos os passos: bloco copiado em todo passo incha o roteiro e deixa a IA repetitiva (checklist R10).
 
-### 6. Repita o essencial perto do ponto de uso
-Redundância proposital ajuda. Se "não prometer retorno imediato" é crítico, repita curtinho dentro de cada caso onde a IA tende a escorregar, não só no rodapé.
+### 6. Repita o essencial perto do ponto de uso, em uma linha
+Se "não prometer retorno imediato" é crítico, repita em UMA linha curta só no passo em que a IA tende a escorregar. Nunca copie blocos inteiros nem falas prontas em vários passos: a IA passa a repetir a mesma frase em toda resposta (checklist R10 e R11).
 
 ### 7. Uma ideia por mensagem
 Para evitar mensagens longas e repetidas, instrua: "uma ideia por mensagem; antes de enviar, verifique se já não disse isso na mensagem anterior; se já disse, não repita."
@@ -75,9 +86,9 @@ Preço, prazo e condições mudam. FAQ desatualizada faz a IA dar informação e
 ### 5. Diga o que a IA deve fazer quando a FAQ não cobre
 Deixe claro (no roteiro) que, se a pergunta factual não estiver na FAQ, a IA não deve inventar: deve acolher e transferir. Inventar dado é um dos piores erros, e a causa quase sempre é FAQ ausente somada à ausência dessa salvaguarda.
 
-## Formato de 4 (a 6) pontos por passo (triagem e prospecção)
+## Formato de cada passo (triagem e prospecção)
 
-Cada passo de triagem (por dado) ou de prospecção (por etapa) é escrito assim, enumerado:
+O modelo exato, pronto para copiar, está na skill `criar-roteiro-atendimento` (Etapa 6) e no arquivo `roteiros/modelo-triagem-checklist.json`: cabeçalho ITEM, ATALHO e os pontos 1 OBJETIVO, 2 COMO PERGUNTAR, 3 AGUARDE, 4 O QUE SALVAR, 5 CONCLUSÃO, 6 COMO RESPONDER. Os pontos abaixo explicam cada um. Cada passo de triagem (por dado) ou de prospecção (por etapa) é escrito assim, enumerado:
 
 1. **Instrução** (por que precisamos / objetivo do passo): explique o objetivo do dado, para a IA entender o que está fazendo (ex.: "o caso precisa ter ocorrido nos últimos 5 anos, acima disso há risco de prescrição").
 2. **Como perguntar** (uma única pergunta): a frase exata (ou um modelo) que a IA deve usar, no tom do atendimento. Variações só com gatilho REAL e observável que a IA consiga avaliar (o histórico da conversa, ex.: "se o lead falou em protesto", "se pediu parcelamento", "se enviou documento"). Indique o gatilho de cada variação e mantenha todas perguntando a MESMA coisa. Evite critério vago. Conecte a pergunta ao que já foi coletado nos passos anteriores, não use boilerplate isolado.
@@ -94,7 +105,7 @@ Esse formato (pontos enumerados, um dado por passo) é o padrão-ouro. Ao corrig
 
 ## Padrão da Triagem
 
-A triagem aprofunda o caso depois da recepção: acolhe, coleta os dados essenciais e qualifica (o caso serve ou não). É o roteiro que mais coleta dados, então a disciplina de coleta é tudo.
+A triagem é a qualificação: depois da recepção, ela acolhe e faz SÓ as perguntas que separam o lead pelos critérios do escritório, de três tipos. **Direito:** a pessoa tem ou não o direito (o fato aconteceu, está no prazo, preenche o requisito). **Persona:** mesmo com direito, é ou não o cliente que o escritório atende (região, renda, perfil, momento). **Bom lead:** o que, para o escritório, acende a chavinha de que o caso vale a pena (por exemplo, na trabalhista, tempo de serviço longo, porque a rescisão tem bom valor). Cada critério leva a um de três resultados que o escritório define: bom lead (segue), lead fraco (a IA orienta com cuidado, sem oferecer atendimento, reunião ou vídeo) ou desqualificado (avisa com cuidado e para de perguntar). A pergunta que mais desqualifica vem primeiro. O escritório não atende tudo: a triagem separa o joio do trigo sem fazer 30 perguntas para quem já estava fora desde a segunda. Detalhes do caso, dor e documentos não são perguntas de triagem: vão para a prospecção ou para o complemento.
 
 **Regra número um, UMA informação por passo.** Cada passo coleta UM único dado e faz UMA única pergunta, salvando UM único campo. Se você juntar vários dados numa instrução só, a IA pula algum. Então cada dado (fase, órgão, tipo de pessoa, valor) é um passo separado. As variações da pergunta são só formas diferentes de perguntar a MESMA coisa conforme o contexto.
 
@@ -132,7 +143,7 @@ Erro real (em uso): passos de triagem com uma frase só de instrução, e passos
 
 Reforço das regras de passo, com duas proibições novas:
 
-- **Nenhum passo de coleta sem os 4 blocos**: objetivo; como perguntar (uma pergunta contextualizada); o que salvar (campo + valores + "nunca deduza"); como responder (a transição viaja JUNTO da pergunta do próximo passo, na MESMA mensagem). Faltou um bloco, o passo está incompleto e a IA improvisa.
+- **Nenhum passo de coleta sem os blocos do modelo**: objetivo; como perguntar (uma pergunta contextualizada); o que salvar (campo + valores + "nunca deduza"); como responder (a transição viaja JUNTO da pergunta do próximo passo, na MESMA mensagem). Faltou um bloco, o passo está incompleto e a IA improvisa.
 - **Toda mensagem termina com pergunta.** Um passo de coleta nunca envia uma mensagem que não conduz.
 - **Proibido passo "só de acolhimento/empatia" sem pergunta.** A empatia não é um passo: ela é a PRIMEIRA LINHA do passo que já faz a pergunta. Em vez de um passo "Empatia" seguido de um passo "Pergunta", junte os dois.
 - **O fechamento é um passo de recapitulação + validação que termina em pergunta** ("Esse resumo faz sentido para você?" ou "Está certo assim?") ANTES do `TRANSFER_HUMAN`. Essa recapitulação costura para o próximo roteiro e já é a primeira fala dele.
@@ -149,15 +160,15 @@ Por quê: passo sem pergunta não conduz; a IA fica sem saber o que coletar nem 
 
 ANTES de montar o roteiro de um serviço, pergunte ao assinante o ESCOPO que ele quer: **só a triagem**, ou **triagem + prospecção**. Não assuma: o escopo muda o que você gera. Pergunte logo no início da entrevista e monte conforme a resposta.
 
-**Triagem** (mais leve): empatia e conexão. Acolhe a pessoa, cria vínculo, coleta os dados essenciais do caso e tira algumas dúvidas factuais (via FAQ), qualificando se o caso serve. NÃO vende, NÃO gera autoridade, NÃO ancora valor. Termina recapitulando, validando e encaminhando (transferência para humano ou para o próximo roteiro). É o suficiente para muitos escritórios. Molde na biblioteca: `exemplo-trabalhista-completo` (recepção + triagem por tema, sem venda).
+**Triagem** (mais leve): empatia e conexão. Acolhe a pessoa, cria vínculo, faz só as perguntas de qualificação (direito, persona e bom lead) e tira algumas dúvidas factuais (via FAQ). NÃO vende, NÃO gera autoridade, NÃO ancora valor. Termina recapitulando, validando e encaminhando (transferência para humano ou para o próximo roteiro). É o suficiente para muitos escritórios. Modelo: `roteiros/modelo-triagem-checklist.json`.
 
-**Prospecção** (vem DEPOIS da triagem, só quando o assinante quer vender pela IA): é a etapa comercial consultiva. Ela gera **autoridade** (como o escritório trabalha, o método), **prova social** (casos semelhantes, via FAQ "Exemplos de casos", sem prometer resultado) e faz a **ancoragem de valor na dor/prejuízo** do lead (o custo de não resolver: bloqueio, perda de prazo, dinheiro, oportunidade), conduzindo à oferta. É o SPIN consultivo. A hierarquia completa (recapitulação, problematização, implicação, necessidade, método + autoridade + prova social, oferta, objeções, fechamento, encaminhamento) está em `prospeccao.md`. Molde na biblioteca: `exemplo-tributario-completo` (triagem + consulta consultiva SPIN).
+**Prospecção** (vem DEPOIS da triagem, só quando o assinante quer vender pela IA): é a etapa comercial consultiva. Ela gera **autoridade** (como o escritório trabalha, o método), **prova social** (casos semelhantes, via FAQ "Exemplos de casos", sem prometer resultado) e faz a **ancoragem de valor na dor/prejuízo** do lead (o custo de não resolver: bloqueio, perda de prazo, dinheiro, oportunidade), conduzindo à oferta. É o SPIN consultivo. A hierarquia completa (recapitulação, problematização, implicação, necessidade, método + autoridade + prova social, oferta, objeções, fechamento, encaminhamento) está em `prospeccao.md`. Os exemplos `exemplo-trabalhista-completo` e `exemplo-tributario-completo` da biblioteca foram escritos antes do checklist: servem para ideias de conteúdo, não para copiar a estrutura.
 
-Regra: se o assinante escolher só triagem, NÃO empurre prospecção (mantenha leve, no estilo do molde trabalhista). Se escolher os dois, monte a triagem e, depois, o roteiro de prospecção/consulta que recebe a transferência (no estilo do molde tributário). A prospecção nunca vem antes da triagem.
+Regra: se o assinante escolher só triagem, NÃO empurre prospecção (mantenha leve). Se escolher os dois, monte a triagem e, depois, o roteiro de prospecção que recebe a transferência pela costura (checklist R6, desenho b). A prospecção nunca vem antes da triagem.
 
 ## Aprendizado 2026-06-12 (limites, nomes e import)
 
-**Triagem enxuta: no máximo 5 perguntas, depois prospecção.** A triagem coleta só o essencial em até 5 perguntas e então encaminha (para a prospecção, quando o escopo tiver prospecção, ou para a transferência). Não estique a triagem: se faltar dado, ele entra na prospecção/consulta, ou num roteiro de complemento depois. Triagem longa cansa e derruba a conversa.
+**Triagem enxuta: no máximo 5 perguntas, depois prospecção.** A triagem faz só as perguntas de qualificação, no máximo 5, e então encaminha (para a prospecção, quando o escopo tiver prospecção, ou para a transferência). Não estique a triagem: pergunta que evidencia a dor vai para a prospecção, e dado para o trabalho vai para o roteiro de complemento, depois da contratação. Triagem longa cansa e derruba a conversa.
 
 **Roteiro de complemento de informações (pós-contratação).** Quando o serviço precisa de muitos dados ou documentos que não cabem na triagem, NÃO empilhe tudo antes da venda. Oriente o assinante a criar um roteiro de COMPLEMENTO, que roda DEPOIS que o lead aceitou a contratação, para coletar o restante (qualificação completa, documentos, etc.). Assim a triagem fica curta e o complemento recolhe o resto na hora certa.
 

@@ -26,12 +26,12 @@ E mais: como a IA é probabilística, **nenhum ajuste garante 100%**. O que um b
 
 ## Base de conhecimento e atualizacao (consultar SEMPRE no inicio)
 
-Antes de agir, leia o indice central da Za.ia Legal System (atualizado sem reinstalar o plugin). Use WebFetch para ler:
+Antes de agir, leia o indice central da Za.ia Legal System (atualizado sem reinstalar o plugin). Pelo conector da Za.ia, leia com `ler_material_skill`; no plugin, com WebFetch:
 
 `https://raw.githubusercontent.com/zaialsystem/zaia-marketplace/main/knowledge/manifest.json`
 
 Do manifest:
-1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: o catalogo de causas-raiz `causas-raiz/catalogo`, a mecanica da plataforma `regras/mecanica-plataforma`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, a regra de roteiro com documento `regras/documento-e-roteiro` (quando o roteiro gera documento), e as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` (alem da biblioteca `roteiros/` quando precisar de um modelo correto).
+1. Para cada arquivo relevante A ESTA skill (filtre pelo campo `aplica`, e por segmento/tipo/categoria quando houver), monte a URL com `rawBase + path` e leia via WebFetch SO o que precisar. Para esta skill, os arquivos que costuma usar sao: o catalogo de causas-raiz `causas-raiz/catalogo`, a mecanica da plataforma `regras/mecanica-plataforma`, a integracao roteiro/FAQ `regras/integracao-roteiro-faq`, a regra de roteiro com documento `regras/documento-e-roteiro` (quando o roteiro gera documento), as regras de roteiro `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` (alem da biblioteca `roteiros/` quando precisar de um modelo correto) e os checklists `regras/checklist-roteiro` e `regras/checklist-faq`, que rodam no Passo 9.
 2. Em conflito com o conteudo embutido neste plugin, o conteudo do GitHub PREVALECE; o embutido e so fallback minimo. Nao invente conteudo de arquivo que nao foi lido.
 3. Se o fetch falhar, siga com o fallback minimo embutido e avise o assinante que esta sem a base atualizada.
 
@@ -122,7 +122,7 @@ Entregue o texto **pronto para colar**, não um conselho genérico. Sempre que p
 - Para roteiro: o trecho atual (se existir) e o trecho novo/ajustado, já redigido no mesmo estilo do roteiro do assinante (imperativo, direto, com exemplo "errado x certo" quando ajudar).
 - Para FAQ: a pergunta-chave e a resposta exata a cadastrar.
 
-Para escrever no formato certo de cada tipo de roteiro (recepção, triagem, suporte, prospecção), consulte as regras `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` do manifest e copie a forma de um roteiro-modelo da biblioteca `roteiros/` do manifest. REGRA OBRIGATÓRIA: se a correção for num roteiro de **triagem** ou de **prospecção**, escreva no **formato de 4 pontos** (Instrução, Como perguntar, Como responder, O que salvar e como) e, acima de tudo, garanta **UMA informação por passo**: cada passo coleta um único dado e faz uma única pergunta. Se você encontrar um passo que junta vários dados/perguntas (ex.: fase + órgão + tipo de pessoa no mesmo passo), essa é a causa-raiz: a IA pula dados porque a plataforma só controla o avanço passo a passo. A correção é QUEBRAR em um passo por dado. Se faltar algum dos quatro pontos, idem.
+Para escrever no formato certo de cada tipo de roteiro (recepção, triagem, suporte, prospecção), consulte as regras `regras/roteiro-geral`, `regras/recepcao` e `regras/prospeccao` do manifest e copie a forma de um roteiro-modelo da biblioteca `roteiros/` do manifest. REGRA OBRIGATÓRIA: se a correção for num roteiro de **triagem** ou de **prospecção**, escreva no **modelo de passo da skill `criar-roteiro-atendimento`** (cabeçalho ITEM, ATALHO e os pontos OBJETIVO, COMO PERGUNTAR, AGUARDE, O QUE SALVAR, CONCLUSÃO, COMO RESPONDER) e, acima de tudo, garanta **UMA informação por passo**: cada passo coleta um único dado e faz uma única pergunta. Se você encontrar um passo que junta vários dados/perguntas (ex.: fase + órgão + tipo de pessoa no mesmo passo), essa é a causa-raiz: a IA pula dados porque a plataforma só controla o avanço passo a passo. A correção é QUEBRAR em um passo por dado. Se faltar algum ponto do modelo, idem. Na triagem, confira também se cada pergunta separa o lead por um critério do escritório (direito, persona ou bom lead): pergunta que não separa ninguém é causa de atendimento longo e deve ir para a prospecção ou para o complemento. Ao quebrar, respeite os limites de `regras/roteiro-geral.md` (triagem com no máximo 5 perguntas de coleta e 8 passos; prospecção com no máximo 10): se o roteiro estourar, o dado que não decide a qualificação vai para um roteiro de complemento, depois da contratação. Nunca cole o mesmo bloco de regras ou a mesma fala pronta em vários passos (checklist R10 e R11).
 
 Ao reescrever mensagens (sobretudo de triagem e prospecção), não deixe o texto superficial: aprenda o tom com os bons atendimentos reais do assinante. Peça a ele 1 a 3 conversas que considera excelentes e leia com `ler_conversa`, olhando as mensagens do atendente humano (`USER`) e da IA aprovada (`AGENT`), para reproduzir o tom, a contextualização da dor e as perguntas de validação (SPIN). A correção deve soar como os bons atendimentos dele, não genérica.
 
@@ -130,7 +130,15 @@ Cada correção vem acompanhada de **por que isso reduz a probabilidade do erro*
 
 ### Passo 8: Entregar o diagnóstico no formato padrão
 
-Use o template da próxima seção. Depois de entregar, ofereça acompanhar: "quer que eu já deixe esse trecho pronto no formato do seu roteiro?" ou "quer testar com outra conversa parecida para ver se o ajuste pega outros casos?".
+Use o template da próxima seção. **PARE aqui e espere o ok do assinante antes de gravar qualquer correção.** Antes dessa resposta, não chame nenhuma ferramenta que grava: `editar_passo`, `adicionar_passo`, `excluir_passo`, `reordenar_passos`, `editar_roteiro`, `criar_roteiro`, `excluir_roteiro`, `criar_faq`, `editar_faq` nem `excluir_faq`. Aprovação é um "sim" dado depois de ver o antes e o depois.
+
+### Passo 9: Aplicar a correção aprovada e rodar o checklist (obrigatório)
+
+1. Antes de gravar, leia também a skill `criar-roteiro-atendimento` (`ler_skill`): o conector só deixa alterar roteiro se ela foi lida pela mesma conexão nas últimas 12 horas, e em roteiro ligado pede a nota do checklist no campo `checklist` (rode o checklist no roteiro como ele vai ficar e informe a nota real, com os itens que falharam e se o assinante aprovou gravar assim).
+2. Grave só o que o assinante aprovou: `editar_passo` no passo certo; para quebrar um passo em dois, `adicionar_passo` (entra no fim) e depois `reordenar_passos`. Na Recepção, Suporte e Agendar Atendimento só o complemento, e ele é gravado inteiro: mande o texto atual com a mudança, nunca só a linha nova. Se a correção pede refazer o roteiro (passa dos limites, muda a estrutura), não faça aqui: indique a skill `criar-roteiro-atendimento`.
+3. Leia o roteiro gravado (`ler_roteiro`) e rode TODOS os itens de `regras/checklist-roteiro.md` (R1 a R24) no roteiro corrigido; R13 compara com o tratamento que o roteiro já usa e R18 é NÃO SE APLICA (não houve entrevista). Se mexeu na FAQ, rode também `regras/checklist-faq.md` (F1 a F12).
+4. Mostre a tabela do checklist ao assinante. Se a sua correção criou algum FALHOU, conserte (com ok). Os FALHOU que já existiam antes não são consertados aqui, um a um: liste-os e indique refazer o roteiro com a skill `criar-roteiro-atendimento`.
+5. Ofereça acompanhar: "quer testar com outra conversa parecida para ver se o ajuste pega outros casos?".
 
 ## Formato da entrega
 
@@ -179,6 +187,7 @@ O conhecimento desta skill agora mora no índice central (manifest.json) da Za.i
 - **`regras/roteiro-geral`, `regras/recepcao`, `regras/prospeccao`**: como escrever instruções de roteiro que a IA "obedece" bem, quando usar roteiro x FAQ, os padrões por tipo de roteiro (recepção, triagem com os quatro pontos por item, prospecção e quebra de objeção) e o padrão de exemplo "errado x certo". Leia quando for redigir a correção no Passo 7.
 - **biblioteca `roteiros/`**: roteiros-modelo reais que funcionam (recepção, coleta, e os que forem sendo adicionados). Escolha pelo segmento/tipo e copie a forma ao redigir uma correção.
 - **`regras/integracao-roteiro-faq`**: como roteiro e FAQ trabalham juntos e por que o roteiro precisa pedir consulta explícita à FAQ nos temas importantes. Leia ao checar a ponte roteiro/FAQ no Passo 4.
+- **`regras/checklist-roteiro`** e **`regras/checklist-faq`**: os checklists que rodam depois de aplicar a correção (Passo 9). Obrigatórios.
 - **`regras/documento-e-roteiro`**: roteiro que gera documento: os cinco erros que desencontram modelo e roteiro (causas 12 a 16) e o checklist por documento e por roteiro. Leia quando o atendimento envolver documento que não sai ou dado pedido errado.
 - **`regras/mecanica-plataforma`**: como ler o trace sem errar (fuso UTC para Brasília, gatilhos rápidos `//` que são manuais, reativação da IA por mensagem de membro, e os campos do trace que não devem ser lidos como prova). Leia no Passo 2, antes de interpretar o trace.
 

@@ -1,13 +1,15 @@
 {
-  "contentVersion": "3.4.0",
-  "pluginVersion": "3.4.0",
+  "contentVersion": "3.5.0",
+  "pluginVersion": "3.5.0",
   "rawBase": "https://raw.githubusercontent.com/zaialsystem/zaia-marketplace/main/knowledge/",
   "skills": ["configurar-zaia", "diagnosticar-atendimento-ia", "criar-roteiro-atendimento", "criar-faq-atendimento", "recomendar-faq-da-semana", "rotina-analise-diaria", "automacao-pecas"],
   "novidades": "novidades.md",
   "regras": [
-    { "id": "roteiro-geral", "path": "regras/roteiro-geral.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Regras gerais de roteiro e formato de 4 pontos por passo." },
+    { "id": "checklist-roteiro", "path": "regras/checklist-roteiro.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Checklist obrigatorio R1 a R24 que confere no roteiro gravado tudo o que a Za.ia pede (limites, um dado por passo, pergunta no fim, ultimo passo so encaminha, nada repetido, ponte com a FAQ, criterios do escritorio), com o formato da entrega." },
+    { "id": "checklist-faq", "path": "regras/checklist-faq.md", "aplica": ["criar-faq-atendimento", "diagnosticar-atendimento-ia", "recomendar-faq-da-semana"], "resumo": "Checklist obrigatorio F1 a F12 da FAQ gravada (nada duplicado, uma duvida por FAQ, dado sem conduta, categorias que os roteiros consultam, objecoes e exemplos de casos)." },
+    { "id": "roteiro-geral", "path": "regras/roteiro-geral.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Limites por tipo de roteiro, regras gerais e formato de cada passo." },
     { "id": "recepcao", "path": "regras/recepcao.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Classificacao da recepcao: uma regra por tema, sem contradicao." },
-    { "id": "prospeccao", "path": "regras/prospeccao.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Hierarquia da prospeccao e quebra de objecoes." },
+    { "id": "prospeccao", "path": "regras/prospeccao.md", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Hierarquia da prospeccao (ate 10 passos) e objecoes num passo so." },
     { "id": "integracao-roteiro-faq", "path": "regras/integracao-roteiro-faq.md", "aplica": ["criar-roteiro-atendimento", "criar-faq-atendimento", "diagnosticar-atendimento-ia"], "resumo": "Como roteiro e FAQ trabalham juntos (ponte explicita)." },
     { "id": "mecanica-plataforma", "path": "regras/mecanica-plataforma.md", "aplica": ["diagnosticar-atendimento-ia"], "resumo": "Como ler o trace sem errar (fuso, gatilhos //, reativacao da IA)." },
     { "id": "mineracao-faq", "path": "regras/mineracao-faq.md", "aplica": ["recomendar-faq-da-semana"], "resumo": "Como descobrir FAQs novas nas conversas da semana." },
@@ -18,10 +20,11 @@
     { "id": "catalogo", "path": "causas-raiz/catalogo.md", "aplica": ["diagnosticar-atendimento-ia"], "resumo": "Taxonomia das causas-raiz de erro com sinais e correcao." }
   ],
   "roteiros": [
+    { "id": "modelo-triagem-checklist", "path": "roteiros/modelo-triagem-checklist.json", "aplica": ["criar-roteiro-atendimento", "diagnosticar-atendimento-ia"], "segmento": "trabalhista", "tipo": "triagem", "resumo": "MODELO OFICIAL do passo: triagem de qualificacao com 6 passos (so perguntas que separam o lead por direito, persona ou bom lead, com os resultados bom, fraco e desqualificado), escrita no modelo da skill criar-roteiro-atendimento, que passa no checklist R1 a R24. Copie a estrutura daqui." },
     { "id": "recepcao-advocacia", "path": "roteiros/recepcao-advocacia.json", "aplica": ["criar-roteiro-atendimento"], "segmento": "advocacia", "tipo": "recepcao", "resumo": "Recepcao padrao de advocacia (layout userComplement)." },
     { "id": "solicitacao-dados-procuracao", "path": "roteiros/solicitacao-dados-procuracao.json", "aplica": ["criar-roteiro-atendimento", "automacao-pecas"], "segmento": "generico", "tipo": "coleta", "resumo": "Roteiro de coleta de dados (um dado por passo); gatilho exemplo da automacao de pecas." },
-    { "id": "exemplo-tributario-completo", "path": "roteiros/exemplo-tributario-completo.json", "aplica": ["criar-roteiro-atendimento"], "segmento": "tributario", "tipo": "triagem+prospeccao", "resumo": "Exemplo-ouro anonimizado: recepcao com classificacao fechada, triagem de debito em 6 blocos e consulta consultiva (SPIN). Escopo triagem + prospeccao." },
-    { "id": "exemplo-trabalhista-completo", "path": "roteiros/exemplo-trabalhista-completo.json", "aplica": ["criar-roteiro-atendimento"], "segmento": "trabalhista", "tipo": "triagem", "resumo": "Exemplo-ouro anonimizado: recepcao (cliente x lead), triagem de rescisao indireta por tema, passos em 6 blocos com recapitulacao e validacao. Escopo so triagem (sem venda)." }
+    { "id": "exemplo-tributario-completo", "path": "roteiros/exemplo-tributario-completo.json", "aplica": ["criar-roteiro-atendimento"], "segmento": "tributario", "tipo": "triagem+prospeccao", "resumo": "ANTERIOR AO CHECKLIST 3.5.0: use so para ideias de conteudo, nao copie a estrutura. Exemplo-ouro anonimizado: recepcao com classificacao fechada, triagem de debito em 6 blocos e consulta consultiva (SPIN). Escopo triagem + prospeccao." },
+    { "id": "exemplo-trabalhista-completo", "path": "roteiros/exemplo-trabalhista-completo.json", "aplica": ["criar-roteiro-atendimento"], "segmento": "trabalhista", "tipo": "triagem", "resumo": "ANTERIOR AO CHECKLIST 3.5.0: use so para ideias de conteudo, nao copie a estrutura. Exemplo-ouro anonimizado: recepcao (cliente x lead), triagem de rescisao indireta por tema, passos em 6 blocos, recapitulacao com validacao e passo final so de encaminhamento. Escopo so triagem (sem venda)." }
   ],
   "faqs": [
     { "id": "exemplos-de-casos", "path": "faqs/exemplos-de-casos.json", "aplica": ["criar-faq-atendimento", "criar-roteiro-atendimento"], "categoria": "Exemplos de casos", "resumo": "Casos semelhantes para prova social na prospeccao." },
